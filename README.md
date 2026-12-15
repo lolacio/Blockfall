@@ -6,6 +6,14 @@
 
 Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss every five waves and a major boss every ten. The Armory has 25 weapons to unlock and upgrade. Try any of the 20 bosses in the Monster Gallery with loaner gear.
 
+## Flanking and resistances
+
+From wave 8, a monster can break away from a group of four or more and circle behind you. From wave 21, two can split in opposite directions. Watch the orange markers on the radar and threat strip. When **Behind you** appears, turn or dash away.
+
+On wave 71, look for a glowing monster marked **Knife only** if you have a knife equipped. Later normal waves can have one such enemy, up to two from wave 86 and up to three from wave 101. The label names the only weapon class that can damage that enemy. A blocked hit highlights the matching hotbar slot.
+
+The game picks from the knives, SMGs, shotguns and explosives you actually carry, including the reserve slot. Pistol-only runs, boss waves, practice and deity fights have no weapon restrictions.
+
 ## Late-wave monsters
 
 Eight new horde monsters join the rotation and keep appearing beyond wave 100. The Monster Gallery shows their animations, debut waves and counterplay.
