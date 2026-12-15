@@ -35,6 +35,8 @@ In Settings on iPad, Controls on desktop, or the pause menu, set **Wave cooldown
 
 Clear wave 50 in your current life to claim one rebirth. Every ten additional waves adds another, so wave 100 awards six in a single reset and wave 110 awards seven. Each rebirth gives one crystal in addition to the existing first-clear crystal rewards.
 
+All nine **Player Upgrades** keep their levels across rebirths. Wave progress, coins, weapons, weapon upgrades and purchased checkpoints reset. Your rebirth count, perks, divine seals, crystals, records and settings carry over. Seed Money, Gate Anchor and Seraph still grant their starting bonuses if you own them.
+
 After your first rebirth, tap **Skip to boss** or press **B** in a normal run. This starts the next mini-boss or major boss without the opening horde. Current health, maximum health and weapon damage drop to one eighth for this fight. Victory restores your normal stats at your remaining health percentage. You earn the boss wave reward and progress, with no rewards for the skipped waves.
 
 ## Deity I • Veyr, God of Regret

@@ -2099,12 +2099,15 @@ function getPerk(i){
 function confirmRebirth(){
  let gain=rebirthGain()
  if(!gain)return
- frame(`<div class="box stack mid"><h2>Begin another life?</h2><h3 class="amber">+${gain} rebirth${gain===1?'':'s'} &nbsp; · &nbsp; +${gain} crystal${gain===1?'':'s'}</h3><p>Total rebirths &nbsp; ${data.reb} → ${data.reb+gain}</p><p>You keep your perks, divine seals, crystals and records. Coins, weapons, upgrades and unprotected checkpoints reset once. This cannot be undone.</p>${button('Confirm rebirth','rebirth()','primary')}${button('Cancel',"openPage('Rebirth')")}</div>`)}
+ frame(`<div class="box stack mid"><h2>Begin another life?</h2><h3 class="amber">+${gain} rebirth${gain===1?'':'s'} &nbsp; · &nbsp; +${gain} crystal${gain===1?'':'s'}</h3><p>Total rebirths &nbsp; ${data.reb} → ${data.reb+gain}</p>
+ <p><b class="vital">You keep all Player Upgrades</b> along with your perks, divine seals, crystals and records.</p>
+ <p>Wave progress, coins, weapons, weapon upgrades and checkpoints reset. Your permanent perks apply to the new life. This cannot be undone.</p>
+ ${button('Confirm rebirth','rebirth()','primary')}${button('Cancel',"openPage('Rebirth')")}</div>`)}
 function rebirth(){
  let gain=rebirthGain()
  if(!gain)return
- let {muted,sens,pad,best,kills,reb,perks,crystals,gates,low}=data
- data={...fresh(),seals:data.seals,instantWaves:data.instantWaves,muted,low,sens,pad,best,kills,reb:reb+gain,perks,crystals:crystals+gain}
+ let {muted,sens,pad,best,kills,reb,perks,crystals,low}=data
+ data={...fresh(),skills:data.skills.slice(),seals:data.seals,instantWaves:data.instantWaves,muted,low,sens,pad,best,kills,reb:reb+gain,perks,crystals:crystals+gain}
  if(perk(1))data.money=2500
  if(perk(6)){data.gates.push(20);data.start=20}
  if(perk(7)){data.load[2]=13;data.unlocked.push(13)}
@@ -4662,7 +4665,7 @@ function rebirthPanel(){
  <div><div class="bar"><i style="background:#b06bff;width:${100*unit(gain?(cleared-next+10)/10:cleared/50)}%"></i></div>
  <p>Clear wave ${next} for ${gain+1} rebirth${gain?'s':''}.</p></div>
  <div class="rebSteps">${[50,60,70,80,90,100].map((w,i)=>`<div class="${w<=cleared?'earned':''}"><small>${w}</small><h3>+${i+1}</h3></div>`).join('')}</div>
- <p>Earn one more rebirth every 10 waves, even past 100. Each gives 1 crystal, +50% base damage and earnings, and +25% base health.</p>
+ <p><b class="vital">Player Upgrades carry over.</b> Weapon upgrades reset. Each rebirth grants 1 crystal, +50% base damage and earnings, and +25% base health.</p>
  <p>First clears each life also give 1 crystal at 70, 80 and 90, and 2 at 100.</p>
  <p>After your first rebirth, skip to the next boss with ⅛ health and damage for that fight.</p>
  ${button(gain?'Rebirth × '+gain:'Rebirth','confirmRebirth()',gain?'primary':'',!gain)}</div>`
