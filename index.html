@@ -113,10 +113,12 @@ svg{height:1.13em;width:1.13em;vertical-align:middle;fill:currentColor;display:i
 .mod button:disabled .coin:before{opacity:.59}
 .modNote{margin-top:auto;font-size:16px}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
-.tablet{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.tablet button{touch-action:manipulation}
-.tablet #view{height:100%;touch-action:none}
-.tablet #ui,.tablet #hud,.tablet #view{height:100dvh}
+.tablet{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.tablet #game{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;overflow:clip}
+.tablet #ui,.tablet #hud,.tablet #view{width:100%;height:100%;overflow:clip}
+.tablet #ui,.tablet button,.tablet .list{touch-action:pan-y}
+.tablet .list{overscroll-behavior:contain}
+.tablet #view{touch-action:none}
 .tablet #hud{pointer-events:auto;touch-action:none;user-select:none}
 .tablet #flash,.tablet #marker,.tablet #aim{pointer-events:none}
 .tablet #hud *{touch-action:none;-webkit-user-drag:none}
@@ -218,7 +220,7 @@ body #hud .divine #boss{top:47px;width:534px;border:1px solid #e3a75688;backgrou
 .padOptions .row button{font-size:18px}
 
 </style>
-<body><canvas id=view></canvas><div id=hud hidden></div><main id=ui></main><div id=notice></div>
+<body><div id=game><canvas id=view></canvas><div id=hud hidden></div><main id=ui></main><div id=notice></div></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -244,12 +246,23 @@ function lights(sc,shadow=false){
 }
 const daylight=lights(scene,true);lights(studio);lights(hands)
 let width,height,lowGraphics=false
-function resize(){
- width=innerWidth;height=innerHeight;renderer.setPixelRatio(lowGraphics?min(1,1250/width):min(devicePixelRatio,1.6,1900/width));renderer.setSize(width,height,false)
+// Keep every layer in one coordinate system, even when iPadOS pans or
+// magnifies its visual viewport without resizing the layout viewport.
+const viewport=tablet&&window.visualViewport,gameRoot=$('game')
+function resize(force=true){
+ let zoom=viewport?.scale||1,w=viewport?round(viewport.width*zoom):innerWidth,h=viewport?round(viewport.height*zoom):innerHeight
+ if(w<=0||h<=0)return
+ if(tablet){
+ let x=viewport?.pageLeft||0,y=viewport?.pageTop||0
+ gameRoot.style.transform=zoom===1&&!x&&!y?'none':'translate('+x+'px,'+y+'px) scale('+(1/zoom)+')'
+ gameRoot.style.width=w+'px';gameRoot.style.height=h+'px'
+ }
+ if(!force&&width===w&&height===h)return
+ width=w;height=h;renderer.setPixelRatio(lowGraphics?min(1,1250/width):min(devicePixelRatio,1.6,1900/width));renderer.setSize(width,height,false)
  for(let c of [cam,lens,showCam]){c.aspect=width/height;c.updateProjectionMatrix()}
  document.documentElement.style.setProperty('--s',min(width/1340,height/790))
 }
-resize();window.addEventListener('resize',resize)
+resize();if(!tablet)window.addEventListener('resize',resize)
 function group(p,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);if(p)p.add(g);return g}
 const stone=new T.MeshLambertMaterial({vertexColors:true}),lit=new T.MeshBasicMaterial({vertexColors:true}),cube=new T.BoxGeometry(),cacheCol=new Map()
 function tint(c,f){let k=new T.Color(c).multiplyScalar(f);return k.getHex()}
@@ -3307,14 +3320,18 @@ function resetTouches(){
  contacts.clear();resetStick();fire=focus=false
  hud.querySelectorAll('.pressed,.zoomed').forEach(b=>b.classList.remove('pressed','zoomed'))
 }
+function padPoint(e){
+ let rect=hud.getBoundingClientRect()
+ return {x:(e.clientX-rect.left)*width/rect.width,y:(e.clientY-rect.top)*height/rect.height}
+}
 function padDown(e){
  if(screen!=='play'||e.button!==0)return
  e.preventDefault()
- let key=e.target.closest('[data-act]'),act=key?.dataset.act||(e.clientX<width*.44?'move':'look')
+ const {x,y}=padPoint(e)
+ let key=e.target.closest('[data-act]'),act=key?.dataset.act||(x<width*.44?'move':'look')
  if(act==='pause'){pause();return}
  if(act==='skip'){skipBoss();return}
  if([...contacts.values()].some(a=>a.act===act))return
- const x=e.clientX,y=e.clientY
  contacts.set(e.pointerId,{act,x,y,key})
  hud.setPointerCapture(e.pointerId)
  key?.classList.add('pressed')
@@ -3329,7 +3346,7 @@ function padDown(e){
 function padMove(e){
  let p=contacts.get(e.pointerId)
  if(!p||screen!=='play')return
- let dx=e.clientX-p.x,dy=e.clientY-p.y
+ let {x,y}=padPoint(e),dx=x-p.x,dy=y-p.y
  if(p.act==='move'){
  // Only the knob is clamped. Direction always follows the captured finger.
  let node=$('floating'),r=node.offsetWidth*.36,d=Math.hypot(dx,dy),scale=min(1,r/(d||1)),amount=clamp((d/r-.085)/.83,0,1)
@@ -3341,7 +3358,7 @@ function padMove(e){
  }else if(p.act==='look'||p.act==='fire'){
  let m=3.92/max(640,min(width,1200))*data.pad.look/100*(focus?.55:1)
  player.yaw-=m*dx;player.pitch=clamp(player.pitch-m*dy,-1.45,1.45)
- p.x=e.clientX;p.y=e.clientY
+ p.x=x;p.y=y
  }
 }
 function padUp(e){
@@ -3356,8 +3373,28 @@ if(tablet){
  hud.addEventListener('pointerdown',padDown)
  hud.addEventListener('pointermove',padMove)
  for(let type of ['pointerup','pointercancel','lostpointercapture'])hud.addEventListener(type,padUp)
- window.addEventListener('resize',()=>{resetTouches();setPadSize()})
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ // Block browser zoom even across a HUD/menu change while fingers are down.
+ // Pointer events still control movement and aim. Single-touch lists can scroll.
+ function preventZoom(e){
+ if(e.cancelable&&(!e.touches||e.touches.length>1))e.preventDefault()
+ }
+ for(let type of ['gesturestart','gesturechange','gestureend','touchstart','touchmove']){
+ document.addEventListener(type,preventZoom,{passive:false,capture:true})
+ }
+ let pending=false
+ function fitGame(){
+ if(pending)return
+ pending=true
+ requestAnimationFrame(()=>{
+ pending=false
+ let w=width,h=height
+ resize(false)
+ if(w!==width||h!==height){resetTouches();setPadSize()}
+ })
+ }
+ for(let type of ['resize','scroll','pageshow','orientationchange'])window.addEventListener(type,fitGame)
+ if(viewport)for(let type of ['resize','scroll','scrollend'])viewport.addEventListener(type,fitGame)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else fitGame()})
  window.addEventListener('pagehide',pause)
 }
 
