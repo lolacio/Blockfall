@@ -6,6 +6,12 @@
 
 Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss every five waves and a major boss every ten. The Armory has 25 weapons to unlock and upgrade. Try any of the 20 bosses in the Monster Gallery with loaner gear.
 
+## Deity I • Veyr, God of Regret
+
+Choose **Deities → Challenge Veyr** in the lobby. The Black Mirror is a standalone fight with your own loadout and free retries. Move off your recorded path, jump the gold ring and slide under the violet one. The first victory grants the Seal of Regret, which permanently reduces dash cooldown by 10% across rebirths.
+
+The first seal is available now. Prestige I will require five rebirths and all five seals.
+
 ## Install on iPad
 
 1. Open [the game](https://lolacio.github.io/Blockfall/) in Safari.

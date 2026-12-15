@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blockfall"><meta name="theme-color" content="#101729"><meta name="description" content="Survive endless waves in a voxel arena. Battle 20 bosses and build your loadout on iPad or desktop."><link rel="manifest" href="./manifest.webmanifest">
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blockfall"><meta name="theme-color" content="#101729"><meta name="description" content="Survive endless waves in a voxel arena. Battle 20 wave bosses and Veyr and build your loadout on iPad or desktop."><link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <script>if('serviceWorker' in navigator && window.isSecureContext)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline play unavailable')))</script><title>Blockfall • Endless Siege</title>
@@ -160,6 +160,29 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
  .tablet #padGrid{bottom:14%}
  .tablet #floating{top:77%}
 }
+.lobby .subtitle{margin-bottom:23px}
+.lobby .tile button{padding:13px 14px}
+.lobby .tile{margin:16px 0}
+.deities{width:100%;margin-top:13px;border-color:#c89253;background:linear-gradient(110deg,#3e2038,#251730);color:#ffe7ad;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font:24px Bar;letter-spacing:1.3px}
+.deities small,.deityText small{color:#ffd889}
+.deityShade{position:absolute;inset:-150%;background:linear-gradient(90deg,#0a0819 40%,#0a0819f5 43%,transparent 52%)}
+.deityText{position:absolute;top:135px;left:65px;width:448px}
+.deityText h1{font:110px/.94 Block;color:#ffe8bf;margin:15px 0 0;text-shadow:0 5px #925237}
+.deityText h2{font:30px Bar;letter-spacing:7px;color:#efaa69}
+.veQuote{font:italic 23px Tech;margin:24px 0 14px}
+.deityText p{font-size:20px;color:#ddd5ee}
+.deityText .primary{width:100%;margin:0 0 18px;padding:15px}
+.vePrize{display:flex;align-items:center;gap:16px;margin:24px 0;padding:14px 0;border-block:1px solid #bb854676}
+.veGem{font-size:39px;color:#ff6072;text-shadow:0 0 17px #fe2234}
+.veCaption{position:absolute;bottom:36px;right:62px;color:#ffe0b8;letter-spacing:3px;text-shadow:0 2px #13122a}
+#hud .divine #wavebox{display:none}
+body #hud .divine #boss{top:47px;width:534px;border:1px solid #e3a75688;background:#150e23ed;padding:8px 15px}
+#hud .divine #boss .bar{position:relative}
+#hud .divine #boss .bar i{background:linear-gradient(90deg,#cf294a,#ff9555)}
+.divine .bar em{position:absolute;top:0;height:100%;width:3px;background:#160b24}
+.divine #boss .tell{font-size:21px}
+.divine #boss b{letter-spacing:1px}
+@media(max-aspect-ratio:1/1){.deityShade{background:linear-gradient(90deg,#0a0819 42%,transparent 52%)}.deityText{text-shadow:0 2px 6px #000}}
 
 </style>
 <body><canvas id=view></canvas><div id=hud hidden></div><main id=ui></main><div id=notice></div>
@@ -1776,6 +1799,7 @@ function animateMap(t){
  a.needsUpdate=true
 }
 function ground(x,z,r=.01){
+ if(mirrorWorld?.root.visible)return 0
  let y=0
  for(let i=0;i<blocks.length;i++){let o=blocks[i];if(o.h>y&&abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)y=o.h}
  return y
@@ -1895,7 +1919,7 @@ skull:'M5 2h14v3h3v11h-5v5h-3v-3h-1v3h-2v-3h-1v3H7v-5H2V5h3zm0 6v5h5V8zm9 0v5h5V
 heart:'M2 5h3V3h5v3h4V3h5v2h3v9h-3v3h-3v3h-3v2h-2v-2H8v-3H5v-3H2z',
 play:'M4 2l17 10L4 22z',star:'M5 2h14v3h4v9h-4v2h-5v3h5v3H5v-3h5v-3H5v-2H1V5h4zm0 6H3v4h2zm14 0v4h2V8z'}
 const icon=(k,c='')=>`<svg viewBox="0 0 24 24" style="color:${c}"><path fill-rule="evenodd" d="${paths[k]}"/></svg>`
-const fresh=()=>({money:0,best:0,cleared:0,kills:0,reb:0,crystals:0,perks:[],unlocked:[0],load:[0,-1,-1,-1,-1],levels:guns.map(()=>Array(6).fill(0)),skills:Array(9).fill(0),gates:[0],start:0,muted:false,sens:1,extra:-1})
+const fresh=()=>({money:0,best:0,cleared:0,kills:0,reb:0,seals:[],crystals:0,perks:[],unlocked:[0],load:[0,-1,-1,-1,-1],levels:guns.map(()=>Array(6).fill(0)),skills:Array(9).fill(0),gates:[0],start:0,muted:false,sens:1,extra:-1})
 let data=fresh(),volatile=false
 try{let s=localStorage.getItem(saveKey);if(s)data={...data,...JSON.parse(s)}}catch{volatile=true}
 // Upgrade inventories saved before the expanded armory.
@@ -1945,6 +1969,7 @@ function home(){
  <div class="tile">${link('arm','Armory','#73fbe4')}${link('up','Upgrades','#93c5ff')}${link('flag','Checkpoints','#ffcf49')}${link('reb','Rebirth','#df99ff')}</div>
  ${button(icon('skull','#ff8683')+' &nbsp; Monster gallery &nbsp; / &nbsp; '+names.length,"openPage('Gallery',22)",'gallery')}
  ${button('<span class="vital">Drowned Court &nbsp; / &nbsp; 61–100</span><span>Boss practice &nbsp; ›</span>',"openPage('Gallery',24)",'practiceLink')}
+ ${button('<span>◆ &nbsp; DEITIES</span><small>VEYR &nbsp; / &nbsp; '+data.seals.length+' OF 5 SEALS &nbsp; ›</small>',"openPage('Deities')",'deities')}
  </div><div class="floor"><div class="row">${button(tablet?'Settings':'Controls',"openPage('Controls')")}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}<small>${volatile?'Session only':'Local save'}</small></div><div class="row"><span class="cap" style="color:white">Start &nbsp; ${inDeep(data.start+1)?'02 &nbsp; / &nbsp; Drowned Court':'01 &nbsp; / &nbsp; Ember Court'}</span> <span class="amber">◆</span> Solo</div></div>`,false)
 }
 function mute(){data.muted=!data.muted;save();openPage(screen)}
@@ -1978,6 +2003,8 @@ function openPage(k,id=0,keep=false){
  if(tablet&&k!=='play')resetTouches()
  screen=k;selected=id;ui.innerHTML='';hud.hidden=k!=='play';tableau.visible=k!=='play'&&k!=='pause'&&k!=='over'
  if(k==='play')return
+ if(k==='Deities')return deityPage()
+ if(tableau.visible&&mirrorWorld)mirrorWorld.root.visible=false
  if(tableau.visible){mood(.35);setCourt(61);homeView(clock)}
  if(k==='home')home()
  if(k==='Controls')tablet?touchSettings(false):controls()
@@ -2021,7 +2048,7 @@ function confirmRebirth(){frame(`<div class="box stack mid"><h2>Begin another li
 function rebirth(){
  if(data.cleared<50+data.reb*10)return
  let {muted,sens,pad,best,kills,reb,perks,crystals,gates,low}=data
- data={...fresh(),muted,low,sens,pad,best,kills,reb:reb+1,perks,crystals:crystals+1}
+ data={...fresh(),seals:data.seals,muted,low,sens,pad,best,kills,reb:reb+1,perks,crystals:crystals+1}
  if(perk(1))data.money=2500
  if(perk(6)){data.gates.push(20);data.start=20}
  if(perk(7)){data.load[2]=13;data.unlocked.push(13)}
@@ -2057,6 +2084,7 @@ Object.assign(lore,{
  34:'A waterlogged sailor with a wide, heavy swing. Back well away. First appears on wave 61.',
  35:'Banks around to your flank. First appears on wave 66.'})
 const eliteKinds=[['swift','Swift',0x5cf4ff],['brute','Brute',0xff7a3d],['volatile','Volatile',0xffd23f],['splitter','Splitting',0x9dff5a],['frenzy','Frenzied',0xff3d7a]]
+
 const armSections=['Pistols','SMGs','Shotguns','Explosives','Knives']
 const armStock=slots.map((_,k)=>guns.map((_,i)=>i).filter(i=>guns[i][1]===k).sort((a,b)=>(guns[a][2]<0?Infinity:guns[a][2])-(guns[b][2]<0?Infinity:guns[b][2])))
 function armory(id){
@@ -2138,10 +2166,11 @@ function beam(a,z,c,life=.067,size=.026){
 function alertWave(s,t=1.5){waveText=s;waveFor=t}
 function hint(s,t=1.7){tip=s;tipFor=t}
 function clean(){
+ if(mirrorWorld)mirrorWorld.root.visible=false
  for(let a of [field,vfx,rig])a.clear()
  enemies=[];loot=[];bullets=[];bits=[];held.length=0;keys.clear();fire=focus=dragLook=false
 }
-function startRun(practice=0){
+function startRun(practice=0,deity=false){
  clean()
  let hp=round((100+15*sk(0))*(1+data.reb*.25))
  let start=practice?(bosses.indexOf(practice)+1)*5-1:data.start
@@ -2152,14 +2181,15 @@ function startRun(practice=0){
  if(practice){let g=guns[id];s={dmg:g[3]*difficulty(start+1)*.19,mag:g[5],time:g[4],reload:g[6],crit:1.85,boost:0}}
  held.push(id<0?null:{...s,id,count:s.mag,shots:0,type:guns[id][1]})
  }
- run={practice,pulses:[],hazards:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
+ run={practice,deity,pulses:[],hazards:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
  marker=flash=shake=tipFor=waveFor=sim=0
- openPage('play');setupHUD();select(0);sound('start');wave();lock();cameraStep(0);drawPlay()
+ openPage('play');setupHUD();select(0);sound('start');if(deity)beginMirror();else wave();lock();cameraStep(0);drawPlay()
 }
 function pausePage(){
- frame(`<div class="box stack mid"><small>${run.practice?'Practice · ':''}${arenaName()} &nbsp; / &nbsp; Wave ${run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
+ frame(`<div class="box stack mid"><small>${run.deity?'Deity I · The Black Mirror':(run.practice?'Practice · ':'')+arenaName()+' / Wave '+run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
 }
 function overPage(){
+ if(run.deity)return veResult()
  if(run.practice)return trialMenu()
  frame(`<div class="box stack mid"><small>${arenaName()}</small><h1>Fell on wave ${run.w}</h1><div class="row" style="justify-content:space-around"><div><small>Kills</small><h2>${run.kills}</h2></div><div><small>Banked</small><h2>${cash(run.earn)}</h2></div><div><small>Best clear</small><h2>${data.best}</h2></div></div>${button('Retry from wave '+(data.start+1),'startRun()','primary')}${button('Armory',"leave('Armory')")}${button('Lobby','leave()')}</div>`)
 }
@@ -2189,7 +2219,7 @@ window.addEventListener('keydown',e=>{
 })
 function inputAction(k){
  if(k==='Space'){if(player.jumps<(perk(0)?2:1)){player.jumps++;player.vy=9.4;player.sliding=0}}
- if(k==='KeyQ'&&player.dashCD<=0){player.dashing=.16;player.dashCD=perk(2)?1.05:2.1;player.inv=.19;sound('dash')}
+ if(k==='KeyQ'&&player.dashCD<=0){player.dashing=.16;player.dashCD=(perk(2)?1.05:2.1)*(data.seals.includes("veyr")?.9:1);player.inv=.19;sound('dash')}
  if((k==='KeyC'||k==='ControlLeft')&&!player.jumps&&player.slideCD<=0){player.sliding=.51;player.slideCD=1.16}
  if(k==='KeyR')reload()
  if(/^Digit[1-6]$/.test(k))select(+k.slice(-1)-1)
@@ -2210,8 +2240,9 @@ function setupHUD(){
  <div style="position:absolute;top:30px;right:34px" class="badge row"><span id="purse"></span>${tablet?'':'<kbd>P &nbsp; II</kbd>'}</div>
  <canvas id="threat" width=1240 height=80></canvas><canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
  <div id="belt">${held.map((h,i)=>`<div class="slot ${h?'':'off'}" id="s${i}"><img src="${pics[h?h.id:i]||pics[0]}"><b>${i+1}</b>${h?'':icon('lock')}<span id="a${i}">${slots[i]||'Reserve'}</span></div>`).join('')}</div>
- <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
+ <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.deity?'The Black Mirror':run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
  <div id="aim"></div><div id="marker">×</div><div id="flash"></div>`
+ if(run.deity)hud.firstElementChild.classList.add('divine')
  if(tablet)mountPad()
 }
 function html(id,s){let e=$(id);if(e.last!==s){e.innerHTML=s;e.last=s}}
@@ -2221,16 +2252,16 @@ function hudStep(){
  if(tablet)updatePad()
  else html('dash',p.dashCD>0?'Q '+p.dashCD.toFixed(1):'<span class="vital">Q Dash</span>')
  html('wave','WAVE '+run.w);html('remaining',run.delay>0?'COURT CLEAR':run.practice?'Practice':left+' remaining')
- html('purse',cash(data.money));html('bank',run.practice?'Loaner gear':cash(run.earn))
+ html('purse',cash(data.money));html('bank',run.deity?'DEITY I':run.practice?'Loaner gear':cash(run.earn))
  html('announce',run.delay>0?`<span class="amber">+${compact(run.reward)} COINS</span><br><span style="font-size:27px">NEXT WAVE IN ${Math.ceil(run.delay)}</span>`:waveFor>0?waveText:'')
  html('hint',p.reload>0?'RELOADING &nbsp; '+p.reload.toFixed(1):tipFor>0?tip:'')
  html('clip',`<small>${guns[h.id][0]}</small><h2>${h.type===4?'∞':h.count+' <small>/ '+h.mag+'</small>'}</h2>`)
  held.forEach((w,i)=>{if(w)html('a'+i,w.type===4?'∞':w.count+' / '+w.mag)})
  let boss=enemies.find(e=>e.boss);$('boss').hidden=!boss
- if(boss){let s=boss.skill;html('boss',`<b>${names[boss.id].toUpperCase()}</b><div class="bar"><i style="width:${max(0,round(100*boss.hp/boss.max))}%"></i></div>${s?`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip} <i style="width:${round(100*unit(s.time<0?1+s.time/s.wind:1-s.time/(s.act+s.rest)))}%"></i></div>`:""}`)}
+ if(run.deity)veHUD();else if(boss){let s=boss.skill;html('boss',`<b>${names[boss.id].toUpperCase()}</b><div class="bar"><i style="width:${max(0,round(100*boss.hp/boss.max))}%"></i></div>${s?`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip} <i style="width:${round(100*unit(s.time<0?1+s.time/s.wind:1-s.time/(s.act+s.rest)))}%"></i></div>`:""}`)}
  $('marker').style.opacity=marker>0?1:0;$('flash').style.opacity=flash
  let c=$('radar').getContext('2d');c.clearRect(0,0,140,140);c.save();c.translate(70,70);c.rotate(p.yaw)
- c.strokeStyle='#e1e6ff66';c.lineWidth=2;c.strokeRect((-22-p.p.x)*2.5,(-22-p.p.z)*2.5,110,110)
+ c.strokeStyle='#e1e6ff66';c.lineWidth=2;if(run.deity){c.beginPath();c.arc(-p.p.x*2.5,-p.p.z*2.5,53,0,tau);c.stroke()}else c.strokeRect((-22-p.p.x)*2.5,(-22-p.p.z)*2.5,110,110)
  for(let a of [...enemies,...loot]){
  let x=(a.p.x-p.p.x)*2.5,z=(a.p.z-p.p.z)*2.5,s=min(1,63/Math.hypot(x,z)),r=a.boss?5:3;c.fillStyle=a.hp?a.boss?'#ffbf44':a.elite?hex(a.eliteColor):'#ff626d':'#7cffac';c.fillRect(x*s-r,z*s-r,r*2,r*2)
  }
@@ -2293,6 +2324,7 @@ function movePlayer(dt){
  if(floor>p.p.y+.39)p.p[a]=old
  else if(p.p.y<floor)p.p.y=floor
  }
+ if(run.deity)veBoundary(p.p,21.12)
  p.vy-=24*dt;p.p.y+=p.vy*dt
  let groundY=ground(p.p.x,p.p.z,.34)
  if(p.p.y<=groundY){p.p.y=groundY;p.vy=0;p.jumps=0}
@@ -2873,7 +2905,8 @@ function drawEffects(){
  fxMesh.count=0
  if(!fxMesh.parent)vfx.add(fxMesh)
  relicFx()
- for(let e of enemies){
+ if(run.deity)veEffects()
+ else for(let e of enemies){
  let s=e.skill,a=e.cast,p=e.p,c=energy(e)
  if(s)specialFx(e,s)
  if(s&&s.time<0||a&&a.time<0&&!a.melee){
@@ -3263,9 +3296,549 @@ if(tablet){
  window.addEventListener('pagehide',pause)
 }
 
+// Veyr's articulated porcelain shell. All coordinates in arena units.
+const deityHP=30000000, porcelain=0xede8d9, pewter=0x8b86a5, voidInk=0x18112b, gild=0xf8af42, gleam='!#ffe18a', ruby='!#ff214e'
+function veHand(parent,x,y,z,k){
+ let hand=group(parent,x,y,z),b=new Batch(),q=b.b.bind(b)
+ q(0,-.33,0,.91,.83,.46,porcelain)
+ q(0,.01,0,1,.22,.55,gild);q(0,-.14,0,.97,.1,.52,voidInk)
+ diamond(b,0,-.49,.25,.43,voidInk);diamond(b,0,-.49,.32,.22,ruby)
+ b.add(hand)
+ hand.digits=[]
+ for(let j=0;j<5;j++){
+ let thumb=j===4,f=group(hand,thumb?-k*.39:k*(j-1.5)*.237,thumb?-.32:-.71,.02)
+ let l=[.98,1.19,1.1,.87,.76][j]
+ f.rotation.z=k*(thumb?-1.08:(j-1.5)*.19)
+ q(0,-l*.27,0,.19,l*.54,.21,porcelain);q(0,-l*.57,.03,.183,.14,.2,voidInk)
+ q(0,-l*.79,.1,.16,l*.41,.16,porcelain,0,0,-.32)
+ q(0,-l*1.07,.26,.112,l*.31,.13,gild,0,0,-.66)
+ b.add(f);hand.digits.push(f)
+ }
+ return hand
+}
+function veyrModel(){
+ let a=group(),ch=group(a,0,6,0),neck=group(ch,0,3.86,.82),b=new Batch(),q=b.b.bind(b)
+ a.head=neck;a.body=ch;a.arms=[];a.legs=[];a.mask=[];a.rings=[];a.parts=[];a.cracks=[]
+ const shade=0x46415e,edge=0xb7b3c4,red=0x951033
+ // Black vertebrae, bone cuirass and three imprisoned faces.
+ for(let j=0;j<8;j++){
+ let w=.84+abs(3-j)*.19
+ q(0,j*.46-1.91,0,w,.49,.89,voidInk);q(0,j*.46-1.94,-.53,w*.61,.31,.28,edge)
+ q(0,j*.46-1.94,.47,.24,.29,.11,j%2?gild:ruby)
+ }
+ q(0,1.92,0,3.73,.82,1.49,voidInk);q(0,2.52,0,.92,1.21,.92,pewter)
+ for(let j=0;j<3;j++)q(0,2.36+j*.29,0,1.09,.11,1.09,gild)
+ function face(x,y,z,s){
+ q(x,y,z,.87*s,.86*s,.45*s,edge);q(x,y+.06*s,z+.065*s,.76*s,.78*s,.48*s,porcelain)
+ for(let k of sides){
+ q(x+.21*k*s,y+.09*s,z+.32*s,.19*s,.22*s,.068*s,voidInk,k*.16)
+ q(x+.21*k*s,y+.1*s,z+.365*s,.086*s,.07*s,.035*s,ruby)
+ q(x+.3*k*s,y-.46*s,z+.02*s,.13*s,.46*s,.3*s,porcelain)
+ }
+ q(x,y-.4*s,z+.16*s,.43*s,.58*s,.29*s,voidInk);q(x,y-.39*s,z+.32*s,.19*s,.38*s,.03*s,red)
+ q(x,y-.72*s,z+.04*s,.5*s,.16*s,.36*s,edge)
+ }
+ face(0,-1.21,.61,.93)
+ for(let k of sides){
+ q(k*1.63,2.07,0,1.72,.85,1.75,porcelain,k*.24)
+ q(k*2.16,2.14,0,.54,1.13,1.89,gild,k*.24)
+ face(k*1.55,1.91,.94,1.15)
+ for(let j=0;j<5;j++){
+ let x=1.48-j*.163,y=1.44-j*.42
+ q(k*x,y,.09,.28,.32,1.48,edge,k*.27)
+ q(k*(x-.42),y-.13,.75,1.13-j*.07,.235,.39,porcelain,k*(.28+j*.051))
+ q(k*(x-.88+j*.037),y-.31,.77,.19,.26,.42,gild,k*.3)
+ }
+ for(let i=0;i<4;i++){
+ let x=1.16+i*.53
+ q(k*x,2.63,-.35,.26,1.1+i*.26,.38,voidInk,-k*(.19+i*.17))
+ q(k*(x+.4),3.16,-.35,.15,.47,.22,gild,-k*.7)
+ }
+ q(k*.65,-1.68,0,.66,.96,1,edge,k*.26)
+ }
+ b.add(ch)
+ let heart=group(ch,0,.96,1.04);a.heart=heart
+ diamond(b,0,0,0,1.21,voidInk);diamond(b,0,0,.13,.92,gild);diamond(b,0,0,.2,.76,red)
+ diamond(b,0,0,.28,.59,ruby);diamond(b,0,.06,.39,.33,'!#ffecba')
+ b.add(heart);glow(heart,0,0,.55,3.1,0xff1638,.69)
+ // A hinged, eyeless death mask, layers of serrated ivory and a burning vertical throat.
+ neck.name='headVeyr'
+ q(0,0,0,1.97,2.62,1.72,voidInk);q(0,.18,.84,1.54,2.09,.37,red)
+ q(0,0,1.05,.59,2.21,.21,ruby);q(0,.02,1.18,.22,1.65,.09,'!#fff5bb')
+ b.add(neck);a.throat=glow(neck,0,0,1.3,3.5,0xff103c,.77)
+ for(let k of sides){
+ let mask=group(neck,k*.58,0,0);mask.name='headPlate';a.mask.push(mask)
+ q(.08*k,.18,.15,1.13,2.46,2,edge)
+ q(.064*k,.31,.31,1.16,2.18,2.02,porcelain)
+ q(-.041*k,-.91,.48,.92,.78,1.63,porcelain)
+ q(-.14*k,-1.35,.71,.65,.26,1.06,edge)
+ q(.04*k,1.51,.24,.92,.22,1.66,gild)
+ q(.67*k,.31,.41,.16,1.91,1.51,gild)
+ q(.78*k,.48,.21,.25,.87,.73,voidInk)
+ for(let j=0;j<11;j++){
+ let y=1.24-j*.237,x=-.49+.066*sin(j*2.3)
+ q(k*x,y,1.32,.14,.25,.1,j<3?gild:voidInk)
+ q(k*(x-.14),y,1.28,.37+(j%3)*.07,.122,.14,j%3?porcelain:gild,k*(j<5?.16:-.23))
+ }
+ for(let [x,y,w,r] of [[-.31,.56,.44,.55],[.02,.76,.32,.46],[.17,.95,.22,1.34],[.24,.75,.27,-.6],[.47,.57,.34,-.72],[.38,-.55,.4,1.2],[.16,-.84,.43,.34],[-.01,-1.02,.25,1.19]]){
+ q(k*x,y,1.34,w,.059,.054,0x855131,k*r);q(k*x,y+.025,1.372,w,.027,.01,gleam,k*r)
+ }
+ q(.39*k,-.03,1.34,.059,.76,.051,gild);diamond(b,.39*k,-.45,1.35,.126,gleam)
+ b.add(mask)
+ let arm=group(ch,2.31*k,1.98,0),el=group(arm,0,-2.83,0)
+ q(0,-1.46,0,.55,2.87,.58,voidInk);q(0,-.54,0,.98,1.07,.96,edge)
+ q(0,-.43,0,1.02,.75,1,porcelain);q(0,-1.07,0,.91,.22,.95,gild)
+ for(let s of sides)q(.25*s,-1.83,0,.18,1.39,.39,porcelain,s*.073)
+ q(0,-2.64,0,.74,.34,.76,gild);b.add(arm)
+ q(0,0,0,.78,.67,.76,voidInk);diamond(b,0,0,.38,.43,ruby)
+ q(0,-1.51,0,.52,2.64,.52,pewter)
+ for(let j=0;j<4;j++){
+ let w=.97-j*.129
+ q(0,-.57-.62*j,0,w,.57,w,j===2?edge:porcelain)
+ q(0,-.28-.62*j,0,w,.09,w,j%2?gild:voidInk)
+ }
+ b.add(el);let hand=veHand(el,0,-2.94,0,k)
+ a.arms.push({k,arm,el,hand})
+ let leg=group(a,k*.69,4.29,0),knee=group(leg,0,-2.13,0)
+ q(0,-1,0,.69,2.07,.77,voidInk)
+ for(let j=0;j<3;j++)q(0,-.46-j*.55,0,.91-j*.09,.49,.92-j*.09,j===0?gild:edge)
+ q(0,-1.32,.38,.27,1.38,.22,porcelain);b.add(leg)
+ q(0,-1.1,0,.46,1.98,.52,voidInk);q(0,-.03,0,.77,.8,.84,gild)
+ q(0,-.03,.31,.64,.63,.54,porcelain);q(0,-.91,.19,.48,1.19,.39,edge)
+ q(0,-1.78,0,.55,.21,.6,gild);q(0,-2,.3,.58,.32,1.04,porcelain)
+ for(let j=-1;j<=1;j++)q(j*.19,-2,.91,.15,.2,.38,gild)
+ b.add(knee);a.legs.push({k,leg,knee})
+ }
+ a.traverse(m=>{if(m.isMesh)a.parts.push(m)})
+ for(let j=0;j<2;j++){
+ let h=group(neck,0,.32,-1.71-j*.29),r=3.13+j*.58
+ for(let i=0;i<56;i++){
+ if((i+3*j)%14===1||i%19===3)continue
+ let t=i*tau/56,d=r+(.06*sin(83*i))
+ q(d*sin(t),d*cos(t),0,r*.106,j?.087:.29,.29,gild,-t)
+ q(d*sin(t),d*cos(t),.16,r*.101,j?.05:.11,.07,gleam,-t)
+ if(!j&&i%2===0){
+ let l=i%7===0?1.96:i%4===0?1.12:.54
+ q((d+.31+l*.46)*sin(t),(d+.31+l*.46)*cos(t),0,.16,l,.17,gild,-t)
+ diamond(b,(d+l+.42)*sin(t),(d+l+.42)*cos(t),0,.21,gleam)
+ }
+ }
+ b.add(h,false);a.rings.push(h)
+ }
+ a.aura=glow(neck,0,.2,-1.58,12,0xff9724,.49)
+ return a
+}
+function vePose(a,t,phase,cast,walk=0,fade=0,flash=0){
+ let low=phase===3?1:0,beat=sin(t*2),step=t*(low?7:3.5),u=cast?.time??0,k=cast?.kind,
+ charge=cast?ease(1+u/cast.wind)*(1-ease((u-cast.act)/.48)):0,
+ swing=k==='swipe'?pulse(u,-.44,.09,.71):0,reach=k==='grasp'?charge:0,
+ open=max(k==='beam'?charge:0,phase===3?1:phase===2?.47:.06+.04*beat)
+ a.body.position.y=6+.14*beat-2.37*low+abs(sin(step))*.18*walk
+ a.body.rotation.set(.1+.03*beat+low*.76+.4*swing-.13*charge+flash*.44, .09*sin(step)*walk+.5*swing,.055*sin(t)+fade*.5)
+ a.head.rotation.set(.22+.03*sin(t*1.4)-low*.79,.11*sin(t*1.8),.12*sin(t*.86)+(phase>1?.14:0)+.26*fade)
+ a.mask.forEach((m,i)=>{let s=i?1:-1;m.position.x=s*(.6+.5*open);m.rotation.z=s*open*.2})
+ a.throat.scale.setScalar(.47+3.52*open)
+ a.rings.forEach((r,i)=>{r.rotation.z=t*(i?-.14:.22)*(1+low)+2*fade;r.rotation.y=.17*sin(t+i*2);r.scale.setScalar((1+(k==='halo'?charge*.32:0)+.03*beat)*(1+fade*.5))})
+ a.heart.scale.setScalar(.86+low*.67+.12*abs(sin(t*4)));a.heart.name=low?'headHeart':'heart'
+ a.heart.position.z=1.12+low*.43
+ for(let {k:s,arm,el,hand} of a.arms){
+ let gait=s*sin(step)*walk
+ arm.rotation.set(-.17+gait*.37+.86*reach+1.32*swing-.36*low+low*gait*.42,.11*s,.48*s+.11*s*beat+s*(1.61*reach+.54*charge+.48*low+.93*fade))
+ el.rotation.set(-.43-.26*beat-.54*reach-1.38*swing+.26*gait,-s*.16,-s*(.31+.22*beat+.91*low))
+ hand.rotation.set(-.31+.26*sin(t*2+s)-.64*reach,.41*s,.25*s)
+ hand.digits.forEach((f,j)=>f.rotation.x=-.25-.29*sin(t*2.6+j*.57)-.58*swing)
+ }
+ for(let {k:s,leg,knee} of a.legs){
+ let stepK=sin(step)*s*walk
+ leg.position.y=4.29-.78*low;leg.rotation.set(-.18+stepK*.45-.49*low,0,.18*s)
+ knee.rotation.x=.33+max(0,-stepK)*.58+1.32*low
+ }
+}
+
+// Reflected geometry shares buffers with the real court and rig.
+let mirrorWorld
+function veCourt(){
+ if(mirrorWorld)return mirrorWorld
+ const root=group(scene),ruins=group(root),b=new Batch(),q=b.b.bind(b)
+ let dark=0x29213d,br=0x925133,litGold='!#ffbc62'
+ for(let i=0;i<24;i++){
+ let angle=tau*i/24,r=28+3*sin(i*7),x=sin(angle)*r,z=cos(angle)*r,h=12+6*cos(i*2.5),y=2+2*sin(i*23)
+ q(x,y+h/2,z,2.3,h,2.3,dark,0,angle)
+ for(let j of [-1,0,1]){
+ q(x+cos(angle)*j*.78-sin(angle)*1.14,y+h/2,z-sin(angle)*j*.78-cos(angle)*1.14,.19,h,.18,j?br:litGold,0,angle)
+ }
+ for(let k of [0,h]){
+ for(let j of [-1,0,1])q(x,y+k+j*.39,z,3.35-.45*abs(j),.31,3.35-.45*abs(j),j?br:litGold,0,angle)
+ }
+ for(let j=1;j<6;j++){
+ let d=.37+j*.31
+ q(x+.72*sin(j+i),y-j*1.32,z+.46*cos(j),d,.79,d,j===2?gild:dark,.26*j,angle+j)
+ }
+ q(x,y+h+2,z,1.53,1.53,1.53,gild,PI/4,angle,.4)
+ }
+ for(let j=0;j<480;j++){
+ let a=j*2.4,r=33+28*rng(),s=.055+rng()**5*.74
+ q(r*sin(a),rng()*38,r*cos(a),s,s,s,j%5?litGold:0x81639a,a,a*2)
+ }
+ b.add(ruins,false)
+ let reflected=ruins.clone();reflected.scale.y=-1;root.add(reflected)
+ let floorM=new T.MeshBasicMaterial({color:0x100f25,transparent:true,opacity:.69,depthWrite:false})
+ let disc=new T.Mesh(new T.CircleGeometry(21.55,96),floorM);disc.rotation.x=-PI/2;root.add(disc);disc.renderOrder=1
+ for(let r of [4,8,13,18,20.9,21.36])ring(b,0,.008,0,r,r>20?.112:.042,.014,r>20?litGold:0x644766,96)
+ for(let i=0;i<64;i++){
+ let t=tau*i/64
+ q(19.51*sin(t),.024,19.51*cos(t),.074,.02,i%4===0?2.3:.84,i%4?br:litGold,0,t)
+ if(i%4)continue
+ q(11*sin(t),.011,11*cos(t),.041,.015,14,0x4f3a58,0,t)
+ q(16*sin(t),.026,16*cos(t),.64,.021,.64,br,0,t+PI/4)
+ q(16*sin(t),.041,16*cos(t),.46,.021,.46,dark,0,t+PI/4)
+ q(16*sin(t),.052,16*cos(t),.13,.021,.13,litGold,0,t+PI/4)
+ }
+ b.add(root,false)
+ let a=veyrModel(),mirror=group(root),other=a.clone(),sync=[],ghost=group(root),palms=[]
+ root.add(a);mirror.add(other);mirror.scale.y=-1
+ function mapPose(o,c){
+ if(o.isGroup)sync.push([o,c])
+ if(o.isSprite)c.visible=false
+ c.castShadow=false
+ for(let i=0;i<o.children.length;i++)mapPose(o.children[i],c.children[i])
+ }
+ mapPose(a,other)
+ for(let k of sides)palms.push(veHand(root,0,0,0,k))
+ // The echo beneath the player takes a step ahead of them when the fight opens.
+ q(0,1.62,0,.59,.58,.55,voidInk);q(0,1.68,.29,.48,.065,.03,ruby)
+ q(0,.97,0,.62,.72,.43,0x362543);diamond(b,0,1.07,.22,.27,gleam)
+ for(let s of sides){q(s*.19,.34,0,.29,.64,.35,voidInk);q(s*.43,1,.18,.19,.3,.71,pewter)}
+ b.add(ghost,false);glow(ghost,0,1.09,0,2.4,0xa24aff)
+ let intro=ghost.clone();intro.scale.y=-1;root.add(intro)
+ let redM=new T.MeshBasicMaterial({color:0xff2245}),rings=[]
+ for(let h of a.rings)h.traverse(m=>{if(m.isMesh)rings.push([m,m.material])})
+ mirrorWorld={root,a,mirror,ghost,intro,palms,sync,rings,redM,ruins,reflected}
+ return mirrorWorld
+}
+function veSync(phase){
+ let {sync,rings,redM}=mirrorWorld
+ for(let [o,c] of sync){c.position.copy(o.position);c.rotation.copy(o.rotation);c.scale.copy(o.scale);c.visible=o.visible}
+ for(let [m,orig] of rings)m.material=phase===3?redM:orig
+}
+function enterMirror(){
+ let {root,a,palms,intro,ghost}=veCourt()
+ root.visible=true;mirrorWorld.mirror.visible=true;a.visible=true;ghost.visible=intro.visible=false
+ for(let m of palms)m.visible=false
+ terrain.visible=harbor.visible=blossoms[0].visible=tableau.visible=false
+ let u=sky.material.uniforms;u.eclipse.value=1;u.aura.value.set(0x643675)
+ scene.fog.color.set(0x382549);scene.fog.density=.022
+ daylight.sun.color.set(0xffdbbc);daylight.sun.intensity=2.26;daylight.hemi.intensity=1.25
+ daylight.rim.color.set(0xfca342);daylight.rim.intensity=2.52
+}
+function deityPage(){
+ enterMirror()
+ let sealed=data.seals.includes('veyr')
+ frame(`<div class="deityShade"></div>
+ <div class="top">${button('‹ &nbsp; Lobby',"openPage('home')")}<div class="cash">PRESTIGE I &nbsp; <span class="amber">${min(5,data.reb)} / 5 REBIRTHS</span><span style="color:#e6adff">${data.seals.length} / 5 SEALS</span></div></div>
+ <div class="deityText">
+ <small>◆ &nbsp; DEITY &nbsp; I &nbsp; / &nbsp; THE BLACK MIRROR</small>
+ <h1>VEYR</h1><h2>God of Regret</h2>
+ <div class="veQuote">“Every step you take belongs to me.”</div>
+ <p>Your last four seconds of movement leave a trail. When the glass turns red, get clear. In the final phase, aim for the exposed heart.</p>
+ <div class="vePrize"><div class="veGem">◆</div><div><small>${sealed?'SEAL CLAIMED':'FIRST VICTORY'}</small><h3>Seal of Regret</h3><p>Permanent · Dash recharges 10% faster.</p></div></div>
+ ${button(sealed?'Challenge again &nbsp; ›':'Challenge Veyr &nbsp; ›','startVeyr()','primary')}
+ <div class="row">${button('Armory',"openPage('Armory')")} <p>Your loadout · Free retries</p></div>
+ </div><div class="veCaption">${compact(deityHP)} HP &nbsp; / &nbsp; THREE PHASES</div>`,false)
+ vePreview(clock)
+}
+function vePreview(t){
+ let {a}=mirrorWorld
+ a.position.set(0,0,0);a.scale.setScalar(1);a.rotation.set(0,-.27+.17*sin(t*.61),0)
+ vePose(a,t,1,null);veSync(1)
+ cam.fov=51*max(1,1.26/cam.aspect);cam.updateProjectionMatrix();cam.position.set(0,3.4,21.7)
+ cam.lookAt(-max(cam.aspect,1.26)*3.64,7.69,0);renderWorld()
+}
+
+function startVeyr(){startRun(0,true)}
+
+// Standalone encounter. No wave, checkpoint, coin or practice state is advanced.
+const veMoves={
+ trail:['Regret','Leave your red footprints',1.14,.68,240],
+ grasp:['Divine Grasp','Escape the marked hands',1.21,.94,360],
+ halo:['Shattered Halo','Jump the golden ring',1.08,2.72,200],
+ beam:['Judgment','Jump the sweeping beam',1.64,2.08,600],
+ echo:['False Reflection','Dodge your echo’s shots',1.18,4,120],
+ swipe:['Sever','Back away or dash',.84,.64,180]
+}
+function beginMirror(){
+ enterMirror()
+ let {a,intro}=mirrorWorld
+ a.scale.setScalar(1);a.position.set(0,0,-8);a.rotation.set(0,0,0)
+ player.p.set(0,0,12);player.pitch=-.81
+ intro.visible=true;intro.position.set(0,0,9.4);a.visible=false;veSync(1)
+ run.ve={id:36,a,p:a.position,h:11,r:2.32,hp:deityHP,max:deityHP,boss:true,major:true,shield:3.15,flash:0,
+ phase:1,plan:0,next:5.06,record:0,path:[],casts:[],beat:0,note:0,turn:1}
+ enemies.push(run.ve)
+ sound('toll')
+}
+function veBoundary(p,r){
+ let l=Math.hypot(p.x,p.z)
+ if(l>r){p.x*=r/l;p.z*=r/l}
+}
+function veHUD(){
+ let e=run.ve,f=max(0,e.hp/e.max),s=e.casts.find(c=>c.time<0)||e.casts.find(c=>c.time<c.act)
+ let label=['','Reflection','Fracture','Revelation'][e.phase]
+ html('boss',`<div class="row"><b style="color:#ffe1a9">VEYR</b> <small>${['','I','II','III'][e.phase]} · ${label}</small><b class="push">${compact(max(0,e.hp))} HP</b></div><div class="bar"><i style="width:${f*100}%"></i><em style="left:35%"></em><em style="left:70%"></em></div>${s?`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip}<i style="width:${round(unit(s.time<0?1+s.time/s.wind:1-s.time/s.act)*100)}%"></i></div>`:''}`)
+}
+function veResult(){
+ let e=run.ve,win=!!e.dying
+ frame(`<div class="box stack mid"><small class="amber">Deity I &nbsp; / &nbsp; Veyr</small><h1>${win?'Veyr has fallen':'Defeated'}</h1>
+ ${win?`<h2 class="amber">◆ Seal of Regret</h2><p>${e.first?'Seal claimed':'Already claimed'} · Dash cooldown reduced by 10%<br>${data.seals.length} of 5 divine seals</p>`:`<h3>Phase ${e.phase} &nbsp; · &nbsp; ${Math.ceil(100*e.hp/e.max)}% HP left</h3><p>${e.last||'Regret'} &nbsp; / &nbsp; ${e.cue||'Leave the marked trail'}</p>`}
+ ${button(win?'Back to Deities':'Retry',win?"leave('Deities')":'startVeyr()','primary')}${button('Armory',"leave('Armory')")}${button('Lobby','leave()')}</div>`)
+}
+function defeatVeyr(e){
+ e.hp=0;e.dying=sim;e.casts=[];e.skill=null;e.fracture=null
+ fire=false;player.inv=5;shake=.07
+ for(let b of bullets)field.remove(b.m)
+ bullets=[];sound('crash');sound('toll')
+ e.first=!data.seals.includes('veyr')
+ if(e.first)data.seals.push('veyr')
+ data.kills++;save()
+ alertWave('VEYR  /  VANQUISHED',1.86)
+}
+function veScore(e){
+ if(sim<e.beat)return
+ let n=e.note++,fast=e.phase===3
+ e.beat+=fast?.245:e.phase===2?.313:.4
+ if(data.muted||!audioCtx||audioCtx.state!=='running')return
+ let root=[55,51.913,41.203,43.654][floor(n/8)%4]
+ let tone=(hz,level,len,type)=>{
+ let c=audioCtx,t=c.currentTime,o=c.createOscillator(),g=c.createGain()
+ o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.05)
+ g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+len)
+ }
+ if(n%4===0){tone(root,.066,1.32,'triangle');tone(root*3.005,.021,1.28,'sine')}
+ if(n%2===0||fast)tone(root*[4,3,6,4,8,9,6,4][n%8],.026,.55,'sine')
+ if(fast&&n%4===2)tone(root*1.5,.065,.23,'triangle')
+}
+function veCast(e,kind){
+ let [name,tip,wind,act,dmg]=veMoves[kind],p=player.p,angle=Math.atan2(p.x-e.p.x,p.z-e.p.z)
+ let from=e.p.clone(),point=p.clone();point.y=0
+ let s={kind,name,tip,wind,act,dmg,time:-wind,from,point,angle,sign:e.turn*=-1,path:e.path.slice(),shot:0}
+ if(kind==='grasp'){
+ let move=player.vel.clone();move.y=0
+ if(move.length()<2)move.set(cos(angle)*6,0,-sin(angle)*6)
+ move.normalize().multiplyScalar(5.8)
+ let q=point.clone().add(move);veBoundary(q,19.8);s.zones=[point,q]
+ }
+ if(kind==='halo'){
+ s.high=e.phase>=2&&e.highNext;s.speed=17
+ e.highNext=!s.high
+ if(s.high)s.tip='Slide under the violet ring'
+ }
+ e.casts.push(s);sound(kind==='echo'?'wail':kind==='beam'?'rise':kind==='trail'?'chain':'sweep')
+}
+function veHit(e,s){
+ if(s.landed||player.inv>0||screen!=='play')return
+ if(s.kind&&s.kind!=='echo')s.landed=true
+ e.last=s.name;e.cue=s.tip
+ hurt(s.dmg*(e.phase===3?1.15:1))
+}
+function veFracture(e){
+ let p=player.p
+ e.fracture={name:'Broken glass',tip:'Move off the cracked sector',dmg:220,angle:Math.atan2(p.x,p.z),start:sim}
+ hint('FRACTURE · Leave the cracked glass',1.65)
+}
+function veResolve(e,s,dt){
+ let u=s.time+=dt,p=player.p,x=p.x-s.from.x,z=p.z-s.from.z,d=Math.hypot(x,z)
+ if(u<0)return
+ if(!s.released){
+ s.released=true;shake=.019;sound(s.kind==='halo'?'ice':s.kind==='beam'?'nova':'crash')
+ }
+ if(u>s.act)return
+ if(s.kind==='trail'&&p.y<1.46&&s.path.some(v=>Math.hypot(p.x-v.p.x,p.z-v.p.z)<1.53))veHit(e,s)
+ if(s.kind==='grasp'&&u<.58&&s.zones.some(v=>Math.hypot(p.x-v.x,p.z-v.z)<3.18))veHit(e,s)
+ if(s.kind==='swipe'&&u<.19&&d<7.4&&x*sin(s.angle)+z*cos(s.angle)>-.6)veHit(e,s)
+ if(s.kind==='halo'&&!s.crossed&&abs(d-u*s.speed)<.68){
+ s.crossed=true
+ if(s.high?player.sliding<=0:p.y<.76)veHit(e,s)
+ }
+ if(s.kind==='beam'){
+ s.dir=s.angle+s.sign*(u/s.act-.5)*2.55
+ let lat=abs(x*cos(s.dir)-z*sin(s.dir)),along=x*sin(s.dir)+z*cos(s.dir)
+ if(!s.crossed&&lat<.96&&along>0&&p.y<.91){s.crossed=true;veHit(e,s)}
+ }
+ if(s.kind==='echo'&&s.path.length){
+ let g=mirrorWorld.ghost,frame=s.path[min(s.path.length-1,floor(u/s.act*s.path.length))]
+ g.visible=true;g.position.copy(frame.p);g.rotation.y=Math.atan2(p.x-frame.p.x,p.z-frame.p.z)
+ if(u>=s.shot&&(frame.fire||u>s.shot+.36)){
+ let pos=g.position.clone().add(V(0,1.19,0)),v=p.clone().add(V(0,1,0)).sub(pos)
+ s.shot=u+.35
+ if(v.length()<1.84){veHit(e,s);return}
+ let m=voxel(field,pos,.34,0xff56b6);glow(m,0,0,0,4,0xff2288)
+ bullets.push({echo:true,c:0xff56b6,p:m.position,v:v.normalize().multiplyScalar(15),m,t:3,dmg:s.dmg*(e.phase===3?1.15:1)})
+ sound('spit')
+ }}
+}
+function veStep(dt){
+ let e=run.ve,{a,ghost,intro,palms}=mirrorWorld,p=player.p
+ ghost.visible=false
+ for(let m of palms)m.visible=false
+ if(e.dying){
+ let u=sim-e.dying,f=ease(u/1.72)
+ vePose(a,sim,3,null,0,f);a.scale.setScalar(1-f);a.position.y=f*3.4
+ if(u<1.67&&rand()<.43)burst(a.position.clone().add(V(0,4+rand()*5,0)),rand()<.5?gold:white,6,7)
+ veSync(3)
+ if(u>1.94)endTrial(true)
+ return
+ }
+ veScore(e)
+ if(sim<3.15){
+ let f=ease((sim-1.02)/2.04)
+ intro.visible=sim<1.46;intro.position.z=9.4-ease((sim-.5)/.56)*1.52;intro.position.x=.28*sin(PI*unit((sim-.5)/.56))
+ player.pitch=mix(-.83,.285,ease((sim-.75)/1.76));player.yaw=0;cameraStep(dt)
+ mirrorWorld.mirror.visible=false;a.visible=sim>1;a.position.y=-13*(1-f)
+ if(sim>=1.01&&!e.rise){sound('ice');shake=.07;e.rise=true}
+ if(sim>=2.07&&!e.roar){sound('boss');shake=.064;e.roar=true}
+ vePose(a,sim,1,null);veSync(1);return
+ }
+ intro.visible=false;mirrorWorld.mirror.visible=true;a.visible=true;a.position.y=0
+ movePlayer(dt);cameraStep(dt)
+ if(fire)attack()
+ if(e.dying)return
+ if(sim>=e.record){
+ e.path.push({p:p.clone(),fire,t:sim});e.record=sim+.085
+ while(e.path.length&&e.path[0].t<sim-4)e.path.shift()
+ }
+ let phase=e.hp<=e.max*.35?3:e.hp<=e.max*.7?2:1
+ if(phase!==e.phase){
+ e.phase=phase;e.plan=0;e.next=sim+1.72;e.nextCrack=sim+4.51;e.casts=[];e.fracture=null
+ sound('wail');sound('crash');shake=.093
+ alertWave(phase===2?'II  /  THE FRACTURE':'III  /  THE REVELATION',1.4)
+ if(phase===3)hint('THE HEART IS EXPOSED',2.3)
+ if(phase===2){let h=p.clone().multiplyScalar(.49);drop(h)}
+ burst(e.p.clone().add(V(0,6,0)),gold,52,12)
+ }
+ let dist=Math.hypot(p.x-e.p.x,p.z-e.p.z),angle=Math.atan2(p.x-e.p.x,p.z-e.p.z)
+ if(phase>=2&&sim>=e.nextCrack){veFracture(e);e.nextCrack=sim+(phase===3?8.8:11.5)}
+ if(e.fracture){
+ let s=e.fracture,u=sim-s.start,d=Math.hypot(p.x,p.z)
+ if(u>1.85&&u<4.35&&d>4&&cos(Math.atan2(p.x,p.z)-s.angle)>.891&&p.y<.4)veHit(e,s)
+ if(u>4.65)e.fracture=null
+ }
+ if(sim>=e.next){
+ let order=phase===1?['trail','grasp','halo','beam','echo']:phase===2?['echo','trail','halo','grasp','beam','halo']:['grasp','halo','echo','trail','beam','halo']
+ let kind=order[e.plan%order.length]
+ if(dist<7.15&&sim>(e.melee||0)){kind='swipe';e.melee=sim+4.85}
+ else e.plan++
+ veCast(e,kind)
+ e.next=sim+(kind==='swipe'?1.85:kind==='beam'?4.29:kind==='halo'?3.94:phase===1?(kind==='echo'?5.46:3.38):phase===2?2.83:2.33)
+ }
+ for(let s of e.casts){veResolve(e,s,dt);if(screen!=='play')return}
+ e.casts=e.casts.filter(s=>s.time<s.act+.22)
+ let cast=e.skill=e.casts.at(-1),walk=(!cast||cast.kind==='echo'||cast.kind==='trail')&&dist>(phase===3?6.93:8.5)
+ if(walk){
+ let step=dt*(phase===3?10.54:phase===2?4.1:2.83)
+ e.p.x+=sin(angle)*step;e.p.z+=cos(angle)*step;veBoundary(e.p,18.88)
+ }
+ a.rotation.y=cast?.kind==='beam'?(cast.dir??cast.angle-cast.sign*1.275):angle
+ e.flash=max(0,e.flash-dt);vePose(a,sim,phase,cast,+walk,0,e.flash);veSync(phase)
+}
+
+function veEffects(){
+ let e=run.ve,p=e.p,c=0xff3355,amber=0xffc056
+ if(sim<3.32){
+ let f=ease((sim-.73)/1.23)*(1-ease((sim-2.66)/.66))
+ for(let i=0;i<17;i++){
+ let a=tau*i/17
+ for(let j=0;j<10*f;j++){
+ let r=j*1.18,t=a+.075*sin(j*4+i)
+ blockFx(p.x+r*sin(t),.06,p.z+r*cos(t),.14,.05,1.37,j%2?amber:white,t+sin(j+i)*.42)
+ }
+ }
+ for(let [i,m] of mirrorWorld.palms.entries()){
+ m.visible=sim>.85&&sim<2.3;m.position.set(i?3:-3,3*pulse(sim,.85,1.42,2.3)-.46,p.z+3)
+ m.rotation.set(0,0,PI+(i?1:-1)*.36);m.scale.setScalar(1.78)
+ }
+ }
+ if(e.fracture){
+ let s=e.fracture,u=sim-s.start,f=ease((u-1.75)/.31)*(1-ease((u-4.35)/.3))
+ for(let j=0;j<17;j++){
+ let a=s.angle+(j-8)*.056
+ for(let i=0;i<9;i++){
+ let r=5+i*1.9,h=.14+f*(.59+.33*cos(i*7+j*3+sim*6))
+ let color=j===0||j===16?0xff7153:(j+i)%4?0x4b1838:0xc8254a
+ blockFx(r*sin(a),.045,r*cos(a),r*.058,.045,1.95,f>.5?0x160920:color,a)
+ if(f>0||j%4===0)blockFx(r*sin(a),h*.5,r*cos(a),.105,h,.74,i%3?c:amber,a+j*.23)
+ }}
+ }
+ for(let s of e.casts){
+ let u=s.time,t=unit(1+u/s.wind),v=s.from,f=unit(1-u/s.act)
+ if(u>s.act)continue
+ if(s.kind==='trail'){
+ for(let [i,o] of s.path.entries()){
+ let x=o.p.x,z=o.p.z
+ bandFx(V(x,0,z),1.47,.06,.076,.068,i%5?c:white,12,3,i*.19)
+ blockFx(x,.085,z,.48,.081,.48,amber,i)
+ if(u>=0){
+ let h=(1.95+sin(i*8+u*14))*f
+ blockFx(x,h*.5,z,.48,h,.43,i%2?c:amber,i)
+ blockFx(x,h+.3,z,.16,.16,.16,white,sim*7,i)
+ }}
+ }
+ if(s.kind==='grasp')s.zones.forEach((o,i)=>{
+ if(u<0)sigil(o,3.18,t,c)
+ let rise=pulse(u,-.43,.16,.94),m=mirrorWorld.palms[i]
+ m.visible=rise>.01;m.position.set(o.x,rise*5.33-2.3,o.z);m.rotation.set(0,s.angle,PI+(i?1:-1)*(.32+u*.44))
+ m.scale.setScalar(2.64)
+ m.digits.forEach((d,j)=>d.rotation.x=-.16-.12*sin(j*4+sim*8)-1.01*ease(u/.5))
+ if(u>0)bandFx(o,3.18+u,.14,.19,f*.29,amber,44)
+ })
+ if(s.kind==='halo'){
+ let r=u<0?1+2*t:u*s.speed,h=s.high?1.41:.42,col=s.high?0xbc78ff:amber
+ bandFx(v,r,h,.39,.19,col,124);bandFx(v,r,h+.1,.19,.11,white,124)
+ for(let i=0;i<48;i++){
+ let a=i*tau/48+sim*.73
+ blockFx(v.x+sin(a)*r,h,v.z+cos(a)*r,.61,.59,.32,col,a,sim*7+i)
+ }
+ }
+ if(s.kind==='swipe'){
+ for(let i=-22;i<=22;i++){
+ let a=s.angle+i*PI/44
+ blockFx(v.x+7.4*sin(a),.086,v.z+7.4*cos(a),.57,.08,.18,c,a)
+ if(u>=0)blockFx(v.x+5*sin(a),.86,v.z+5*cos(a),.28,.11*f,4.8,amber,a)
+ }
+ }
+ if(s.kind==='beam'){
+ let a=s.dir??s.angle-s.sign*1.275
+ if(u<0){
+ for(let i=0;i<=48;i++){
+ let t=a+s.sign*i*2.55/48
+ for(let r of [4,9,15,21,27])blockFx(v.x+r*sin(t),.093,v.z+r*cos(t),.15,.1,.42,i%4?c:white,t)
+ }
+ for(let k of sides){
+ let b=s.angle+k*1.275
+ blockFx(v.x+20*sin(b),.06,v.z+20*cos(b),.18,.09,40,c,b)
+ }
+ }else{
+ let h=e.a.head.localToWorld(V(0,0,1.32)),dest=V(v.x+3.1*sin(a),.55,v.z+3.1*cos(a))
+ for(let i=0;i<24;i++){
+ let pt=h.clone().lerp(dest,i/24);blockFx(pt.x,pt.y,pt.z,.62,.63,.62,i%2?white:c,a,sim*5+i)
+ }
+ for(let k of sides)blockFx(v.x+22*sin(a),.52+.25*k,v.z+22*cos(a),1.19,.26,44,c,a)
+ blockFx(v.x+22*sin(a),.52,v.z+22*cos(a),1.25,.18,44,white,a)
+ for(let i=0;i<55;i++){
+ let b=a-.094*s.sign*abs(sin(i*8+sim*9))
+ blockFx(v.x+i*.74*sin(b),.19,v.z+i*.74*cos(b),.2,.5,.22,amber,a,sim*5)
+ }}
+ }
+ if(s.kind==='echo'&&u<0&&s.path.length){
+ let o=s.path[0].p;sigil(o,1.7,t,0xb656ff)
+ for(let j of s.path)blockFx(j.p.x,j.p.y+.26,j.p.z,.17,.17,.17,0xca77ff,sim)
+ }
+ }
+}
+
 function wallHit(origin,dir){
  ray.set(origin,dir);let d=75
  if(dir.y<0)d=min(d,-origin.y/dir.y)
+ if(run.deity)return d
  for(let a of ['x','z'])if(dir[a])d=min(d,(Math.sign(dir[a])*21.7-origin[a])/dir[a])
  for(let o of blocks){
  bounds.min.set(o.x-o.w,0,o.z-o.d);bounds.max.set(o.x+o.w,o.h,o.z+o.d)
@@ -3278,6 +3851,7 @@ function injure(e,amount,point,crit){
  if(e.role==='guard'&&!crit){amount*=.4;burst(point,0xd9e1f2,2,2.4)}
  e.hp-=amount;e.flash=.155;e.side=point.x>e.p.x?1:-1;marker=.15;$('marker').style.color=crit?'#ffd040':'white'
  if(e.hp>0){burst(point,crit?gold:0xff9071,3);return}
+ if(run.deity){defeatVeyr(e);return}
  $('marker').style.color='#ff504e';if(!run.practice)data.kills++;run.kills++
  if(e.elite)eliteDeath(e)
  if(perk(4))player.hp=min(player.max,player.hp+2)
@@ -3324,7 +3898,7 @@ function attack(){
  let hit=new Set(),first=null
  for(let e of enemies){
  if(e.hp<=0)continue
- let pt=e.p.clone();pt.y+=e.h*.46
+ let pt=e.p.clone();pt.y+=run.deity?1.6:e.h*.46
  let d=pt.clone().sub(o),r=d.length();d.normalize()
  if(r>reachOf(id)+e.r||id!==24&&d.dot(facing)<=.29||wallHit(o,d)+e.r<r)continue
  let crit=critRoll()
@@ -3380,7 +3954,7 @@ function attack(){
 }
 function hurt(amount){
  let p=player
- if(p.inv>0||screen!=='play'||run.delay>0)return
+ if(run.deity&&run.ve.dying||p.inv>0||screen!=='play'||run.delay>0)return
  p.hp-=round(amount*(1-sk(8)*.03));p.rest=4;flash=.86;p.inv=.51;shake=.043;sound('hurt')
  if(p.hp<=0){
  if(p.revive){p.hp=p.max;p.revive=false;p.inv=3;hint('SECOND WIND · Revived');return}
@@ -3582,6 +4156,9 @@ function monsterStep(e,dt){
 }
 function simulate(dt){
  sim+=dt;if(run.pulses.length)run.pulses=run.pulses.filter(a=>sim-a.start<a.life);run.since+=dt;tipFor-=dt;waveFor-=dt;marker-=dt;flash=max(0,flash-2*dt)
+ if(run.deity){
+ veStep(dt);if(screen!=='play')return
+ }else{
  movePlayer(dt);cameraStep(dt);pathsToPlayer()
  if(fire)attack()
  enemies=enemies.filter(e=>e.hp>0)
@@ -3599,9 +4176,11 @@ function simulate(dt){
  }
  for(let e of enemies){monsterStep(e,dt);if(screen!=='play')return}
  hazardStep(dt);if(screen!=='play')return
+ }
  bullets=bullets.filter(o=>{
  o.p.addScaledVector(o.v,dt);o.m.rotation.x+=dt*5;o.m.rotation.z+=dt*3
  let hit=o.p.distanceTo(cam.position)<.74||o.p.distanceTo(player.p.clone().add(V(0,.73,0)))<.71
+ if(hit&&o.echo&&run.deity){run.ve.last='False Reflection';run.ve.cue='Dodge your echo’s shots'}
  if(hit)hurt(o.dmg)
  if(hit||o.p.y<=ground(o.p.x,o.p.z)||abs(o.p.x)>22||abs(o.p.z)>22||(o.t-=dt)<0){burst(o.p,o.c,4,3);field.remove(o.m);return false}
  return true
@@ -3628,7 +4207,8 @@ function loop(now){
  if(screen==='play'){animateMap(clock);drawPlay()}
  }else if(now-lastDraw>33){
  lastDraw=now
- if(screen==='home')homeView(clock)
+ if(screen==='Deities')vePreview(clock)
+ else if(screen==='home')homeView(clock)
  else if(preview)renderPreview(clock)
  }
 }
