@@ -10,7 +10,11 @@ Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss e
 
 Choose **Deities → Challenge Veyr** in the lobby. The Black Mirror is a standalone fight with your own loadout and free retries. Move off your recorded path, jump the gold ring and slide under the violet one. The first victory grants the Seal of Regret, which permanently reduces dash cooldown by 10% across rebirths.
 
-The first seal is available now. Prestige I will require five rebirths and all five seals.
+## Deity II • Solmora, Goddess of Blinding Light
+
+Choose **Deities → II Solmora → Challenge Solmora**. Every 25 seconds, Divine Exposure scorches the Temple of Noon. Follow the turquoise markings and wait for **Sheltered**. Red shadows are traps. At 30% health her fallen wings become your cover and the sun in her abdomen becomes a weak point. The Seal of Light permanently increases critical damage by 25%.
+
+Both deities can be challenged in any order. Prestige I will require five rebirths and all five seals.
 
 ## Install on iPad
 

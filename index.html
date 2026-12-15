@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blockfall"><meta name="theme-color" content="#101729"><meta name="description" content="Survive endless waves in a voxel arena. Battle 20 wave bosses and Veyr and build your loadout on iPad or desktop."><link rel="manifest" href="./manifest.webmanifest">
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blockfall"><meta name="theme-color" content="#101729"><meta name="description" content="Survive endless waves in a voxel arena. Battle 20 wave bosses, Veyr and Solmora and build your loadout on iPad or desktop."><link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <script>if('serviceWorker' in navigator && window.isSecureContext)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline play unavailable')))</script><title>Blockfall • Endless Siege</title>
@@ -183,6 +183,14 @@ body #hud .divine #boss{top:47px;width:534px;border:1px solid #e3a75688;backgrou
 .divine #boss .tell{font-size:21px}
 .divine #boss b{letter-spacing:1px}
 @media(max-aspect-ratio:1/1){.deityShade{background:linear-gradient(90deg,#0a0819 42%,transparent 52%)}.deityText{text-shadow:0 2px 6px #000}}
+.deityText.solarPanel h1{font-size:82px;letter-spacing:-3px}
+.deityText.solarPanel h2{font-size:24px;letter-spacing:4px}
+.solarPanel .veGem{color:#ffd359;text-shadow:0 0 23px #ffb822}
+.solarPanel .veQuote{color:#ffefc6}
+.solarPanel .vePrize{border-color:#ffdba875}
+.sunCap{padding:9px 17px;background:#1e1329d9;border:1px solid #ffdb9680;border-radius:5px}
+#hud .sunTell{font-size:21px;background:#190f26f5;letter-spacing:.6px;line-height:1.25}
+.sunTell .cover{color:#59ffef}.sunTell .exposed{color:#ff7799}
 
 </style>
 <body><canvas id=view></canvas><div id=hud hidden></div><main id=ui></main><div id=notice></div>
@@ -1799,6 +1807,10 @@ function animateMap(t){
  a.needsUpdate=true
 }
 function ground(x,z,r=.01){
+ if(temple?.root.visible){
+ for(let c of temple.covers)if(c.active&&solSolid(c,{x,z},r))return c.h
+ return 0
+ }
  if(mirrorWorld?.root.visible)return 0
  let y=0
  for(let i=0;i<blocks.length;i++){let o=blocks[i];if(o.h>y&&abs(x-o.x)<o.w+r&&abs(z-o.z)<o.d+r)y=o.h}
@@ -1942,7 +1954,7 @@ const skillCost=i=>round(skills[i][1]*pow(1.54,sk(i)))
 const gatePrice=w=>w===10?6500:round(30000*pow(5,min(8,w/10-2))*pow(4,max(0,w/10-10)))
 function stats(id){
  let l=data.levels[id],g=guns[id]
- return {dmg:g[3]*pow(1.119,l[0])*(1+min(50,sk(1))*.12)*pow(1.254,max(0,sk(1)-50))*(1+data.reb*.5),time:g[4]/(1+l[1]*.032+sk(4)*.03),mag:Math.ceil(g[5]*(1+l[2]*.07)),reload:g[6]/(1+l[3]*.047+sk(3)*.05),crit:1.85+l[4]*.12,boost:l[5]}
+ return {dmg:g[3]*pow(1.119,l[0])*(1+min(50,sk(1))*.12)*pow(1.254,max(0,sk(1)-50))*(1+data.reb*.5),time:g[4]/(1+l[1]*.032+sk(4)*.03),mag:Math.ceil(g[5]*(1+l[2]*.07)),reload:g[6]/(1+l[3]*.047+sk(3)*.05),crit:(1.85+l[4]*.12)*(data.seals.includes('solmora')?1.25:1),boost:l[5]}
 }
 let screen='home',selected=0,preview=null,spin=0,drag=null,noticeId,clock=0
 function tell(msg){$('notice').textContent=msg;clearTimeout(noticeId);noticeId=setTimeout(()=>$('notice').textContent='',2150)}
@@ -1969,7 +1981,7 @@ function home(){
  <div class="tile">${link('arm','Armory','#73fbe4')}${link('up','Upgrades','#93c5ff')}${link('flag','Checkpoints','#ffcf49')}${link('reb','Rebirth','#df99ff')}</div>
  ${button(icon('skull','#ff8683')+' &nbsp; Monster gallery &nbsp; / &nbsp; '+names.length,"openPage('Gallery',22)",'gallery')}
  ${button('<span class="vital">Drowned Court &nbsp; / &nbsp; 61–100</span><span>Boss practice &nbsp; ›</span>',"openPage('Gallery',24)",'practiceLink')}
- ${button('<span>◆ &nbsp; DEITIES</span><small>VEYR &nbsp; / &nbsp; '+data.seals.length+' OF 5 SEALS &nbsp; ›</small>',"openPage('Deities')",'deities')}
+ ${button('<span>◆ &nbsp; DEITIES</span><small>VEYR + SOLMORA &nbsp; / &nbsp; '+data.seals.length+' OF 5 SEALS &nbsp; ›</small>',"openPage('Deities')",'deities')}
  </div><div class="floor"><div class="row">${button(tablet?'Settings':'Controls',"openPage('Controls')")}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}<small>${volatile?'Session only':'Local save'}</small></div><div class="row"><span class="cap" style="color:white">Start &nbsp; ${inDeep(data.start+1)?'02 &nbsp; / &nbsp; Drowned Court':'01 &nbsp; / &nbsp; Ember Court'}</span> <span class="amber">◆</span> Solo</div></div>`,false)
 }
 function mute(){data.muted=!data.muted;save();openPage(screen)}
@@ -2003,7 +2015,8 @@ function openPage(k,id=0,keep=false){
  if(tablet&&k!=='play')resetTouches()
  screen=k;selected=id;ui.innerHTML='';hud.hidden=k!=='play';tableau.visible=k!=='play'&&k!=='pause'&&k!=='over'
  if(k==='play')return
- if(k==='Deities')return deityPage()
+ if(k==='Deities')return deityPage(id===1)
+ if(tableau.visible&&temple)temple.root.visible=false
  if(tableau.visible&&mirrorWorld)mirrorWorld.root.visible=false
  if(tableau.visible){mood(.35);setCourt(61);homeView(clock)}
  if(k==='home')home()
@@ -2167,6 +2180,7 @@ function alertWave(s,t=1.5){waveText=s;waveFor=t}
 function hint(s,t=1.7){tip=s;tipFor=t}
 function clean(){
  if(mirrorWorld)mirrorWorld.root.visible=false
+ if(temple)temple.root.visible=false
  for(let a of [field,vfx,rig])a.clear()
  enemies=[];loot=[];bullets=[];bits=[];held.length=0;keys.clear();fire=focus=dragLook=false
 }
@@ -2181,14 +2195,15 @@ function startRun(practice=0,deity=false){
  if(practice){let g=guns[id];s={dmg:g[3]*difficulty(start+1)*.19,mag:g[5],time:g[4],reload:g[6],crit:1.85,boost:0}}
  held.push(id<0?null:{...s,id,count:s.mag,shots:0,type:guns[id][1]})
  }
- run={practice,deity,pulses:[],hazards:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
+ run={practice,deity,solar:deity===2,pulses:[],hazards:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
  marker=flash=shake=tipFor=waveFor=sim=0
- openPage('play');setupHUD();select(0);sound('start');if(deity)beginMirror();else wave();lock();cameraStep(0);drawPlay()
+ openPage('play');setupHUD();select(0);sound('start');if(run.solar)beginSun();else if(deity)beginMirror();else wave();lock();cameraStep(0);drawPlay()
 }
 function pausePage(){
- frame(`<div class="box stack mid"><small>${run.deity?'Deity I · The Black Mirror':(run.practice?'Practice · ':'')+arenaName()+' / Wave '+run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
+ frame(`<div class="box stack mid"><small>${run.solar?'Deity II · Temple of Noon':run.deity?'Deity I · The Black Mirror':(run.practice?'Practice · ':'')+arenaName()+' / Wave '+run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
 }
 function overPage(){
+ if(run.solar)return solResult()
  if(run.deity)return veResult()
  if(run.practice)return trialMenu()
  frame(`<div class="box stack mid"><small>${arenaName()}</small><h1>Fell on wave ${run.w}</h1><div class="row" style="justify-content:space-around"><div><small>Kills</small><h2>${run.kills}</h2></div><div><small>Banked</small><h2>${cash(run.earn)}</h2></div><div><small>Best clear</small><h2>${data.best}</h2></div></div>${button('Retry from wave '+(data.start+1),'startRun()','primary')}${button('Armory',"leave('Armory')")}${button('Lobby','leave()')}</div>`)
@@ -2240,7 +2255,7 @@ function setupHUD(){
  <div style="position:absolute;top:30px;right:34px" class="badge row"><span id="purse"></span>${tablet?'':'<kbd>P &nbsp; II</kbd>'}</div>
  <canvas id="threat" width=1240 height=80></canvas><canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
  <div id="belt">${held.map((h,i)=>`<div class="slot ${h?'':'off'}" id="s${i}"><img src="${pics[h?h.id:i]||pics[0]}"><b>${i+1}</b>${h?'':icon('lock')}<span id="a${i}">${slots[i]||'Reserve'}</span></div>`).join('')}</div>
- <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.deity?'The Black Mirror':run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
+ <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.solar?'Temple of Noon':run.deity?'The Black Mirror':run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
  <div id="aim"></div><div id="marker">×</div><div id="flash"></div>`
  if(run.deity)hud.firstElementChild.classList.add('divine')
  if(tablet)mountPad()
@@ -2252,16 +2267,17 @@ function hudStep(){
  if(tablet)updatePad()
  else html('dash',p.dashCD>0?'Q '+p.dashCD.toFixed(1):'<span class="vital">Q Dash</span>')
  html('wave','WAVE '+run.w);html('remaining',run.delay>0?'COURT CLEAR':run.practice?'Practice':left+' remaining')
- html('purse',cash(data.money));html('bank',run.deity?'DEITY I':run.practice?'Loaner gear':cash(run.earn))
+ html('purse',cash(data.money));html('bank',run.solar?'DEITY II':run.deity?'DEITY I':run.practice?'Loaner gear':cash(run.earn))
  html('announce',run.delay>0?`<span class="amber">+${compact(run.reward)} COINS</span><br><span style="font-size:27px">NEXT WAVE IN ${Math.ceil(run.delay)}</span>`:waveFor>0?waveText:'')
  html('hint',p.reload>0?'RELOADING &nbsp; '+p.reload.toFixed(1):tipFor>0?tip:'')
  html('clip',`<small>${guns[h.id][0]}</small><h2>${h.type===4?'∞':h.count+' <small>/ '+h.mag+'</small>'}</h2>`)
  held.forEach((w,i)=>{if(w)html('a'+i,w.type===4?'∞':w.count+' / '+w.mag)})
  let boss=enemies.find(e=>e.boss);$('boss').hidden=!boss
- if(run.deity)veHUD();else if(boss){let s=boss.skill;html('boss',`<b>${names[boss.id].toUpperCase()}</b><div class="bar"><i style="width:${max(0,round(100*boss.hp/boss.max))}%"></i></div>${s?`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip} <i style="width:${round(100*unit(s.time<0?1+s.time/s.wind:1-s.time/(s.act+s.rest)))}%"></i></div>`:""}`)}
+ if(run.solar)solHUD();else if(run.deity)veHUD();else if(boss){let s=boss.skill;html('boss',`<b>${names[boss.id].toUpperCase()}</b><div class="bar"><i style="width:${max(0,round(100*boss.hp/boss.max))}%"></i></div>${s?`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip} <i style="width:${round(100*unit(s.time<0?1+s.time/s.wind:1-s.time/(s.act+s.rest)))}%"></i></div>`:""}`)}
  $('marker').style.opacity=marker>0?1:0;$('flash').style.opacity=flash
  let c=$('radar').getContext('2d');c.clearRect(0,0,140,140);c.save();c.translate(70,70);c.rotate(p.yaw)
  c.strokeStyle='#e1e6ff66';c.lineWidth=2;if(run.deity){c.beginPath();c.arc(-p.p.x*2.5,-p.p.z*2.5,53,0,tau);c.stroke()}else c.strokeRect((-22-p.p.x)*2.5,(-22-p.p.z)*2.5,110,110)
+ if(run.solar)solRadar(c,p.p)
  for(let a of [...enemies,...loot]){
  let x=(a.p.x-p.p.x)*2.5,z=(a.p.z-p.p.z)*2.5,s=min(1,63/Math.hypot(x,z)),r=a.boss?5:3;c.fillStyle=a.hp?a.boss?'#ffbf44':a.elite?hex(a.eliteColor):'#ff626d':'#7cffac';c.fillRect(x*s-r,z*s-r,r*2,r*2)
  }
@@ -2905,7 +2921,8 @@ function drawEffects(){
  fxMesh.count=0
  if(!fxMesh.parent)vfx.add(fxMesh)
  relicFx()
- if(run.deity)veEffects()
+ if(run.solar)solEffects()
+ else if(run.deity)veEffects()
  else for(let e of enemies){
  let s=e.skill,a=e.cast,p=e.p,c=energy(e)
  if(s)specialFx(e,s)
@@ -3531,12 +3548,13 @@ function enterMirror(){
  daylight.sun.color.set(0xffdbbc);daylight.sun.intensity=2.26;daylight.hemi.intensity=1.25
  daylight.rim.color.set(0xfca342);daylight.rim.intensity=2.52
 }
-function deityPage(){
- enterMirror()
- let sealed=data.seals.includes('veyr')
+function deityPage(sun=false){
+ if(temple)temple.root.visible=false
+ if(sun)solOpen(true);else enterMirror()
+ let sealed=data.seals.includes(sun?'solmora':'veyr')
  frame(`<div class="deityShade"></div>
- <div class="top">${button('‹ &nbsp; Lobby',"openPage('home')")}<div class="cash">PRESTIGE I &nbsp; <span class="amber">${min(5,data.reb)} / 5 REBIRTHS</span><span style="color:#e6adff">${data.seals.length} / 5 SEALS</span></div></div>
- <div class="deityText">
+ <div class="top"><div class="row">${button('‹ &nbsp; Lobby',"openPage('home')")}${button('I &nbsp; Veyr',"openPage('Deities')",sun?'':'active')}${button('II &nbsp; Solmora',"openPage('Deities',1)",sun?'active':'')}</div><div class="cash">PRESTIGE I &nbsp; <span class="amber">${min(5,data.reb)} / 5 REBIRTHS</span><span style="color:#e6adff">${data.seals.length} / 5 SEALS</span></div></div>
+ ${sun?solPanel(sealed):`<div class="deityText">
  <small>◆ &nbsp; DEITY &nbsp; I &nbsp; / &nbsp; THE BLACK MIRROR</small>
  <h1>VEYR</h1><h2>God of Regret</h2>
  <div class="veQuote">“Every step you take belongs to me.”</div>
@@ -3544,8 +3562,8 @@ function deityPage(){
  <div class="vePrize"><div class="veGem">◆</div><div><small>${sealed?'SEAL CLAIMED':'FIRST VICTORY'}</small><h3>Seal of Regret</h3><p>Permanent · Dash recharges 10% faster.</p></div></div>
  ${button(sealed?'Challenge again &nbsp; ›':'Challenge Veyr &nbsp; ›','startVeyr()','primary')}
  <div class="row">${button('Armory',"openPage('Armory')")} <p>Your loadout · Free retries</p></div>
- </div><div class="veCaption">${compact(deityHP)} HP &nbsp; / &nbsp; THREE PHASES</div>`,false)
- vePreview(clock)
+ </div><div class="veCaption">${compact(deityHP)} HP &nbsp; / &nbsp; THREE PHASES</div>`}`,false)
+ if(sun)solPreview(clock);else vePreview(clock)
 }
 function vePreview(t){
  let {a}=mirrorWorld
@@ -3835,9 +3853,723 @@ function veEffects(){
  }
 }
 
+// Four independent fan wings, with blink timing for each eyespot.
+const solHP=55000000,obsidian=0x17132a,bronzeSun=0xb45127,solar='!#ffaf22',sunCore='!#fffbd1'
+function sunWing(side,lower){
+ let g=group(),b=new Batch(),q=b.b.bind(b),eyes=[],unit=.43
+ let spans=lower?[[0,10],[1,14],[1,17],[2,19],[2,20],[3,21],[3,21],[4,21],[5,20],[5,20],[6,19],[7,18],[8,17],[9,17],[10,17],[12,17],[13,18],[14,18],[16,19],[17,19],[18,19]]:
+ [[0,12],[0,20],[0,24],[1,25],[1,26],[2,27],[3,27],[4,28],[5,28],[6,28],[7,29],[9,29],[10,29],[12,29],[14,29],[16,30],[19,30],[22,30],[26,30],[29,30]]
+ let dir=lower?-1:1
+ for(let [row,[lo,hi]] of spans.entries()){
+ let y=dir*row*unit
+ q(side*(lo+hi)*.5*unit,y,0,(hi-lo+1)*unit,unit+.008,.43,obsidian)
+ for(let i=lo;i<=hi;i++){
+ let edge=min(i-lo,hi-i),c=null,z=.25
+ if(edge===0)c=0x100f1d
+ else if(edge===1)c=gold
+ else if(edge===2)c=bronzeSun
+ else if(edge===3)c=0x591c2d
+ else if(i>hi-6&&row%3===0)c=0x932733
+ else if((row*9+i*13)%23===2)c=0x483050
+ if(c!==null)q(side*i*unit,y,z,.432,.432,.094,c)
+ }
+ }
+ function line(x,y,X,Y,w,c,z=.32){
+ let dx=(X-x)*side,dy=(Y-y)*dir
+ q(side*(x+X)/2,dir*(y+Y)/2,z,Math.hypot(dx,dy),w,.072,c,Math.atan2(dy,dx))
+ }
+ let rays=lower?[[4.2,4.9],[6.2,6.1],[8.21,3.9],[8.64,2.34],[8.1,1.38]]:[[8.1,.57],[10.8,1.48],[11.57,2.86],[11.86,4.98],[12.49,7.17],[9.76,6.88],[6.27,5.53],[4.17,3.85]]
+ for(let [x,y] of rays){line(.66,.31,x,y,.19,bronzeSun);line(.66,.31,x,y,.051,gleam,.365)}
+ function eye(x,y,size,hero){
+ x*=side;y*=dir
+ let w=size,h=w*.61
+ q(x,y,.405,w*1.12,h*.65,.13,obsidian);q(x,y,.406,w*.72,h*1.22,.13,obsidian)
+ if(hero){
+ for(let k of sides)for(let j=0;j<5;j++){
+ let y1=y+k*h*(.64-j*.107)
+ q(x,y1,.45,w*(.41+.15*j),.23,.13,j===0?gold:j===1?0xe06319:0x691e36)
+ }
+ q(x,y,.54,w*.99,h*.41,.14,voidInk);q(x,y,.54,w*.69,h*.85,.14,voidInk)
+ for(let j=-3;j<=3;j++){
+ let X=x+w*.122*j,Y=y+h*(.69-.08*abs(j))
+ q(X,Y,.45,.11,.5-.04*abs(j),.15,gold,-.18*j)
+ }
+ }
+ eyes.push({x,y,w,h,z:hero?.68:.51,hero,seed:rng()*7})
+ }
+ let big=lower?[[5.52,3.29,3.04],[3.03,1.43,1.32],[6.63,5.65,1.1]]:[[8.42,3.69,4.49],[4.05,1.68,1.9],[10.83,6.27,1.61]]
+ for(let [x,y,s] of big)eye(x,y,s,true)
+ for(let [j,[lo,hi]] of spans.entries()){
+ for(let i=lo+1+(j%2);i<hi;i+=2){
+ let x=i*unit,y=j*unit
+ if(i<4||big.some(([X,Y,w])=>Math.hypot((x-X)*.72,y-Y)<w*.46+.25))continue
+ if(i>hi-4||i<lo+4||(i+j)%3!==2)eye(x,y,.37+.31*rng())
+ }}
+ b.add(g,false)
+ let sparks=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),eyes.length*5)
+ sparks.frustumCulled=false;sparks.instanceMatrix.setUsage(T.DynamicDrawUsage);g.add(sparks)
+ let colors=[0xff8c17,0xffde77,0xfffcda,0x210e21,0xffeda0]
+ for(let i=0;i<eyes.length;i++)for(let j=0;j<5;j++)sparks.setColorAt(i*5+j,new T.Color(colors[j]))
+ return {g,side,lower,sparks,eyes}
+}
+const solEyeNode=new T.Object3D()
+function sunBlink(w,t,wide){
+ let i=0
+ for(let o of w.eyes){
+ let {x,y,z,h,w:size,seed}=o,blink=max(wide,unit((abs(((t*(1+seed*.033)+seed)%4)-2)-.033)*6)),height=h*(.03+blink*.97)
+ function iris(dx,dy,b,d){
+ solEyeNode.position.set(x+dx*size,y+dy*height,z+.018*(i%5))
+ solEyeNode.scale.set(size*b,height*d,.045);solEyeNode.updateMatrix()
+ w.sparks.setMatrixAt(i++,solEyeNode.matrix)
+ }
+ iris(0,0,.93,.32);iris(0,0,.71,.64);iris(0,0,.45,.82)
+ iris(.07*sin(t+seed),0,.146,.91);iris(-.064,.21,.077,.154)
+ }
+ w.sparks.instanceMatrix.needsUpdate=true
+}
+function solModel(){
+ let a=group(),body=group(a),head=group(body,0,1.37,1.15),jaw=group(head,0,-.51,.43),heart=group(body,0,-1.8,.34),b=new Batch(),q=b.b.bind(b)
+ Object.assign(a,{body,head,jaw,heart,wings:[],legs:[],horns:[],parts:[],fangs:[]})
+ let dusk=0x32213c,red=0x941c2b,pale=0xffeaca,iv=0xfff8df
+ // Lamellar thorax and fur collar
+ for(let j=0;j<8;j++){
+ let r=[1.48,1.65,1.41,1.24,1.02,.84,.65,.41][j]
+ q(0,.61-.69*j,-.05-j*.11,r*2,.81,r*1.67,j%2?obsidian:dusk)
+ q(0,.36-.69*j,-.12-j*.11,r*2+.08,.16,r*1.69,gold)
+ }
+ for(let j=0;j<22;j++){
+ let t=j*tau/22
+ q(1.65*sin(t),1.32+1.35*cos(t),.79,.52,.91+.59*abs(sin(j*4)),.72,j%3?iv:0xc39674,-t)
+ }
+ for(let k of sides){
+ for(let j=0;j<5;j++){
+ let x=k*(1.45-j*.129)
+ q(x,-.51-j*.69,.55,.49,.93,.72,obsidian,-k*.44)
+ q(x,-.81-j*.69,.76,.41,.16,.79,gold,-k*.44)
+ }
+ }
+ b.add(body)
+ // Sweeping mandibles under a porcelain funerary mask
+ q(0,.18,0,2.44,1.83,1.57,obsidian)
+ q(0,.23,.38,2.21,1.61,1.37,pale)
+ q(0,.17,.59,1.92,1.49,1.12,iv)
+ q(0,.97,.38,1.72,.37,1.19,pale)
+ q(0,-.71,.15,1.83,.92,1.46,0x300e27)
+ q(0,-.75,.91,1.38,.78,.13,red)
+ q(0,-.72,.99,.85,.41,.1,hot)
+ for(let k of sides){
+ q(.56*k,.12,1.18,.75,.31,.13,obsidian,.19*k)
+ q(.56*k,.14,1.26,.47,.097,.07,solar,.19*k)
+ q(.53*k,.13,1.3,.106,.21,.088,sunCore)
+ q(.71*k,-.14,1.17,.107,.54,.1,obsidian)
+ q(.85*k,-.12,1.17,.063,.32,.09,gold)
+ q(1.05*k,.5,.93,.22,1.32,.45,gold,k*.125)
+ for(let j=0;j<3;j++){
+ q(k*(.21+j*.37),1.22-j*.065,.96,.25,1.31-j*.23,.36,gold,-k*(.13+.21*j))
+ diamond(b,k*(.33+j*.49),1.92-.17*j,.96,.18,solar)
+ }
+ }
+ for(let j=-4;j<=4;j++)q(j*.195,-.54,1.09,.14,.2+.15*(j%2===0),.13,iv)
+ diamond(b,0,.73,1.17,.59,obsidian);diamond(b,0,.73,1.32,.41,gold);diamond(b,0,.73,1.41,.22,'!#ff422a')
+ q(0,.12,1.16,.097,.69,.09,gold)
+ b.add(head)
+ q(0,-.27,.49,1.61,.45,.59,pale);q(0,-.55,.49,1.12,.24,.51,gold)
+ for(let j=-3;j<=3;j++)q(j*.212,.028,.63,.13,.22+.1*abs(j%2),.14,iv)
+ b.add(jaw)
+ for(let k of sides){
+ let f=group(head,k*1.07,-.22,.64);a.fangs.push({f,k})
+ q(k*.24,-.28,.44,.41,1,.45,obsidian,k*.43)
+ q(k*.25,-1.01,.62,.34,.94,.39,bronzeSun,-k*.42)
+ q(-k*.13,-1.43,.78,.26,.86,.27,gold,-k*.99)
+ q(-k*.5,-1.58,.8,.15,.34,.19,iv,-k*1.34)
+ b.add(f)
+ let g=group(head,.95*k,.98,-.25);a.horns.push({g,k})
+ for(let j=0;j<10;j++){
+ let x=(.19*j+.013*j*j)*k,y=.51*j-.021*j*j
+ q(x,y,0,.139,.54,.18,j%2?gold:bronzeSun,-k*(.29+.091*j))
+ q(x-.19*k,y+.32,.02,.056,.87-j*.043,.11,gold,k*.38)
+ }
+ diamond(b,2.83*k,3.04,0,.32,gleam);b.add(g);glow(g,2.83*k,3.04,0,1.87,0xffae28)
+ for(let j=0;j<3;j++){
+ let hip=group(body,1.18*k,.17-j*.99,.31-j*.37),shin=group(hip,2.68*k,0,0),toe=group(shin,0,-3.05,0)
+ q(1.4*k,0,0,2.73,.36,.39,obsidian);q(1.54*k,0,.21,2.11,.105,.16,gold)
+ q(2.55*k,0,0,.61,.58,.62,bronzeSun);diamond(b,2.55*k,0,.34,.32,solar);b.add(hip)
+ q(0,-1.49,0,.31,3.12,.31,obsidian)
+ for(let i=0;i<4;i++)q(0,-.49-i*.61,0,.41-i*.034,.49,.4-i*.036,i===0?gold:iv)
+ q(0,-2.9,0,.42,.52,.42,gold);b.add(shin)
+ q(0,-.76,0,.24,1.59,.27,obsidian);q(0,-1.67,.18,.143,.69,.24,gold,0,0,-.56);b.add(toe)
+ a.legs.push({k,j,hip,shin,toe})
+ }
+ }
+ // The solar organ becomes a critical zone once the wings are shed.
+ for(let j=-4;j<=4;j++){
+ let w=[2.28,2.21,2.05,1.68,.92][abs(j)]
+ q(0,j*.253,.91,w,.263,w*.54,solar)
+ q(0,j*.219,1.22,w*.81,.229,w*.41,sunCore)
+ }
+ let rim=group(heart,0,0,1.04);b.add(heart)
+ for(let i=0;i<24;i++){
+ let t=i*tau/24
+ q(1.28*sin(t),1.28*cos(t),0,.35,.18,.28,gold,-t)
+ q(1.55*sin(t),1.55*cos(t),0,.1,i%2?.43:.86,.16,solar,-t)
+ }
+ b.add(rim);a.rim=rim;a.glint=glow(heart,0,0,1.84,5.3,0xff970d,.68)
+ a.traverse(m=>{if(m.isMesh)a.parts.push(m)})
+ a.coreParts=a.parts.slice()
+ for(let k of sides)for(let lower of [false,true]){
+ let w=sunWing(k,lower);a.wings.push(w);body.add(w.g)
+ for(let m of w.g.children)if(m.isMesh&&!m.isInstancedMesh)a.parts.push(m)
+ }
+ a.fullParts=a.parts.slice()
+ return a
+}
+function solPose(a,t,phase,cast,land=0,impact=0,death=0){
+ let attack=cast?.kind,u=cast?.time??0,charge=cast?ease(1+u/cast.wind)*(1-ease((u-cast.act+.22)/.48)):0,
+ mouth=min(1,(phase>1?.52:.04)+.52*charge+.073*sin(t*3)),strong=attack==='expose'?charge:0
+ a.body.rotation.set(.094+.049*sin(t*2.8)+land*.29+impact*.52+.76*death,0,.054*sin(t*1.6)+death*.35)
+ a.head.rotation.set(.2+.084*sin(t*2)-land*.27-.23*charge,.12*sin(t*1.4),.075*sin(t*2.5))
+ a.jaw.position.y=-.49-.89*mouth;a.jaw.rotation.x=.41*mouth
+ for(let {f,k} of a.fangs)f.rotation.z=k*(.1+.98*mouth)
+ for(let {g,k} of a.horns)g.rotation.z=k*.14*sin(t*3.1)
+ a.rim.rotation.z=t*(strong?2.17:.71)
+ a.heart.name=phase===3?'headSun':'sun'
+ a.heart.scale.setScalar(.92+.073*sin(t*5)+land*.34+strong*.39)
+ a.heart.position.set(0,-1.84+land*.51,.34+land*.62)
+ a.glint.scale.setScalar(5+strong*11+.5*sin(t*4))
+ for(let {hip,shin,toe,k,j} of a.legs){
+ let beat=sin(t*(land?8:3)+j*2.19+k*1.55),z=.46-j*.49+beat*.15
+ hip.rotation.set(0,-k*((1-j)*.54+land*beat*.42),k*(z+.35*land+.34*charge-.88*death))
+ shin.rotation.set(-.23+.22*j+beat*.21,0,k*(-z+.28*beat+.2*land))
+ toe.rotation.set(-.42+.41*beat,0,k*(-.22+beat*.29))
+ }
+ for(let w of a.wings){
+ let {side:k,lower,g}=w
+ if(land>=1)continue
+ g.position.set(k*1.03,lower?.06:.25,lower?-1.08:-.69)
+ g.rotation.set(0,k*(.22+.39*sin(t*(phase>1?4.6:3.12)+(lower?.46:0)))*(1-strong),k*(lower?-.047:.017)+k*.07*sin(t*3.12))
+ }
+}
+
+let temple
+const solSafe=0x46fff0,solFalse=0xff3261
+function solTemple(){
+ if(temple)return temple
+ let root=group(scene),decor=group(root),a=solModel(),b=new Batch(),q=b.b.bind(b)
+ root.add(a)
+ let sand=0xd89960,ochre=0x9c5132,ivory=0xffd597,lapis=0x343348,edge=0x4b2838
+ // Radial temple pavement edged in lapis, with flying islands below.
+ for(let i=0;i<43;i++){
+ let z=i-21,w=2*sqrt(21.67**2-z*z)
+ q(0,-.62,z,w,1.23,1.006,i%5?sand:0xce8f5c)
+ }
+ for(let r of [3.72,4.09,6.22,10.65,13.7,19.97,20.41,21.32]){
+ ring(b,0,.009,0,r,r===20.41?.43:.102,.037,r===20.41?lapis:ochre,96)
+ }
+ for(let i=0;i<64;i++){
+ let t=tau*i/64
+ q(sin(t)*21.46,.035,cos(t)*21.46,2.19,.11,.32,gold,0,t)
+ q(19.15*sin(t),.016,19.15*cos(t),.49,.023,.49,i%2?ochre:ivory,0,t+PI/4)
+ let r=5.11
+ q(r*sin(t),.036,r*cos(t),.089,.022,i%2?1.01:1.76,ivory,0,t)
+ if(i%4)continue
+ q(13*sin(t),.015,13*cos(t),.064,.02,13.5,ochre,0,t)
+ q(2.11*sin(t),.028,2.11*cos(t),.51,.036,2.69,ochre,0,t)
+ q(2.29*sin(t),.05,2.29*cos(t),.24,.02,2.11,gold,0,t)
+ for(let j=0;j<5;j++){
+ let d=26.37+j*.22
+ q(sin(t)*d,-1.47-cos(i)*1.83-j*1.55,cos(t)*d,5.5-j,1.5,5.5-j,j%2?ochre:sand,0,t)
+ }
+ }
+ for(let i=0;i<134;i++){
+ let t=i*2.39,r=35+rng()*66,x=sin(t)*r,z=cos(t)*r,y=-6-rng()*14
+ for(let j=0;j<5;j++)q(x+rng()*9,y+rng()*3,z+rng()*5,6+rng()*10,2+rng()*4,10,j%2?0xffe0b5:0xffeddf)
+ }
+ b.add(decor,false)
+ for(let i=0;i<12;i++){
+ let t=(i+.5)*tau/12,statue=group(decor,sin(t)*37,-5+sin(i*3)*2,cos(t)*37)
+ statue.rotation.y=t+PI
+ let c=0xa5573b
+ for(let j=0;j<5;j++)q(0,j*1.5,0,11-j*.73,1.51,9-j*.42,j===3?lapis:c)
+ q(0,10,0,6.7,7,5.4,c);q(0,13,0,8.6,1.3,6,lapis)
+ q(0,15,0,4.8,5.6,4.3,sand);q(0,15.6,2.25,3.76,.71,.47,edge)
+ q(0,18.03,0,5.8,.68,5.2,gold);q(0,18.8,0,4.5,.92,4.65,lapis)
+ for(let k of sides){
+ q(4*k,12.2,1.86,2.06,5.4,2.3,c,-k*.31)
+ q(3.24*k,13.44,3.15,1.85,5.9,1.94,sand,-k*.74)
+ q(k*1.45,15.32,3.24,2.42,1.67,1.37,ochre)
+ for(let j=0;j<4;j++)q(k*(.54+j*.54),15.99-j*.09,3.22,.49,1.72,1.41,sand,-k*.26)
+ q(k*2.46,14.39,3.14,2.38,.5,2.22,gold,-k*.74)
+ }
+ diamond(b,0,18.28,2.67,1.37,solar)
+ b.add(statue,false)
+ }
+ let covers=[]
+ for(let i=0;i<12;i++){
+ let wing=i>=8,t=wing?(i-8)*PI/2+PI/4:i*PI/4+PI/8,x=12*sin(t),z=12*cos(t),g=group(root,x,0,z)
+ if(!wing){
+ q(0,3.7,0,2.47,7.37,2.47,lapis)
+ for(let y of [.27,.75,6.88,7.51]){
+ q(0,y,0,3.06,.46,3.06,y===.75||y===6.88?gold:ochre)
+ q(0,y+.22,0,3.16,.11,3.16,ivory)
+ }
+ for(let k of sides)for(let j of sides)q(k*1.17,3.71,j*1.17,.28,5.73,.28,gold)
+ for(let j=0;j<4;j++){
+ let r=j*PI/2
+ for(let h=0;h<6;h++)q(1.24*sin(r),1.57+h*.8,1.24*cos(r),.34,.36,.13,h%2?solar:gold,0,r)
+ }
+ for(let j=0;j<4;j++)q(0,7.97+j*.36,0,2.57-j*.64,.37,2.57-j*.64,j===3?solar:gold)
+ }else{
+ // A torn, half-buried piece of the corresponding wing.
+ g.rotation.y=t
+ for(let j=0;j<9;j++){
+ let h=3.86+1.01*cos(j*.71)+j*.27
+ q((j-4)*.42,h*.5,0,.429,h,.83,obsidian)
+ q((j-4)*.42,h-.18,0,.429,.36,.91,gold)
+ q((j-4)*.42,h-.53,0,.429,.35,.91,bronzeSun)
+ }
+ for(let k of sides){
+ q(0,2.82,.49*k,3.27,1.27,.16,bronzeSun);q(0,2.82,.53*k,2.38,1.91,.18,gold)
+ q(0,2.82,.61*k,2.87,.68,.12,solar);q(0,2.82,.64*k,1.53,1.39,.17,sunCore)
+ q(0,2.82,.74*k,.48,1.53,.16,obsidian)
+ }
+ }
+ b.add(g,false)
+ let shadow=group(root,x,0,z);shadow.rotation.y=t
+ let mark=new T.Mesh(cube,new T.MeshBasicMaterial({color:0x162047}));shadow.add(mark)
+ mark.position.set(0,.064,4.77);mark.scale.set(4.7,.044,6.82)
+ let trims=new Batch()
+ for(let k of sides)trims.b(2.35*k,.095,4.77,.113,.046,6.82,teal)
+ for(let z of [1.36,8.18])trims.b(0,.095,z,4.76,.05,.1,teal)
+ for(let j=0;j<3;j++)for(let k of sides)trims.b(k*.34,.099,6.9-j*.97,.14,.043,.96,teal,0,-k*.78)
+ trims.add(shadow,false)
+ let border=shadow.children[1];border.material=new T.MeshBasicMaterial({color:solSafe})
+ let flag=group(g,0,wing?6.65:10.35,0)
+ diamond(b,0,0,0,.85,sunCore);b.add(flag,false);flag.children[0].material=border.material
+ covers.push({g,shadow,flag,mark,border,wing,t,x,z,s:sin(t),c:cos(t),h:wing?5.5:7.72,index:i})
+ }
+ temple={a,root,covers}
+ return temple
+}
+function solOpen(preview=false){
+ let {root,a,covers}=solTemple()
+ if(mirrorWorld)mirrorWorld.root.visible=false
+ root.visible=true;terrain.visible=harbor.visible=tableau.visible=blossoms[0].visible=false
+ mood(.17);scene.fog.color.set(0xffd59a);scene.fog.density=preview?.012:.017
+ daylight.sun.intensity=2.21;daylight.rim.color.set(0xffb62b);daylight.rim.intensity=1.93
+ a.visible=true;a.scale.setScalar(1);a.parts=a.fullParts
+ for(let w of a.wings){a.body.add(w.g);w.g.visible=true;w.g.scale.setScalar(1)}
+ for(let c of covers){
+ c.g.visible=c.active=!preview&&!c.wing;c.bad=c.shadow.visible=c.flag.visible=false;c.g.scale.setScalar(1)
+ }
+}
+function solShade(p){
+ for(let c of temple.covers){
+ if(!c.active)continue
+ let x=p.x-c.x,z=p.z-c.z,r=x*c.s+z*c.c
+ if(r>=1.36&&r<=8.18&&abs(x*c.c-z*c.s)<=2.35)return c
+ }
+}
+function solSolid(c,p,r){
+ let x=p.x-c.x,z=p.z-c.z
+ return c.wing?abs(x*c.c-z*c.s)<1.89+r&&abs(x*c.s+z*c.c)<.55+r:abs(x)<1.32+r&&abs(z)<1.32+r
+}
+function solRay(o,d,limit){
+ let local=new T.Ray(),r=limit
+ for(let c of temple.covers)if(c.active){
+ let a=c.wing?1.89:1.32,b=c.wing?.55:1.32
+ bounds.min.set(-a,0,-b);bounds.max.set(a,c.h,b)
+ local.origin.set(o.x-c.x,o.y,o.z-c.z);local.direction.copy(d)
+ if(c.wing){local.origin.applyAxisAngle(solY,-c.t);local.direction.applyAxisAngle(solY,-c.t)}
+ if(local.intersectBox(bounds,hitVec))r=min(r,hitVec.distanceTo(local.origin))
+ }
+ return r
+}
+const solY=V(0,1,0)
+function solRadar(c,p){
+ for(let m of temple.covers)if(m.active){
+ c.save();c.translate((m.x-p.x)*2.5,(m.z-p.z)*2.5);c.rotate(-m.t)
+ c.fillStyle=m.bad?'#ff3b63':'#54ffed'
+ if(m.shadow.visible)c.fillRect(-5.87,3.4,11.75,17.05)
+ c.fillStyle='#ffe2a3';c.fillRect(-3.6,-3.6,7.2,7.2);c.restore()
+ }
+}
+function solPreview(t){
+ let {a}=temple
+ a.position.set(0,7,0);a.rotation.set(0,-.22+.12*sin(t*.74),0)
+ solPose(a,t,1,null)
+ for(let w of a.wings)sunBlink(w,t,0)
+ cam.fov=2*Math.atan(.89/cam.aspect)*180/PI;cam.updateProjectionMatrix();cam.position.set(0,5.87,30.44)
+ cam.lookAt(0,7.91,0);cam.projectionMatrix.elements[8]=-.395;renderWorld()
+}
+
+function solPanel(sealed){
+ return `<div class="deityText solarPanel">
+ <small>◆ &nbsp; DEITY &nbsp; II &nbsp; / &nbsp; TEMPLE OF NOON</small>
+ <h1>SOLMORA</h1><h2>Goddess of Blinding Light</h2>
+ <div class="veQuote">“Even your shadow has abandoned you.”</div>
+ <p>When the sun rises, take cover in a turquoise shadow. Red shadows are traps. After her wings fall, shelter behind them and aim for the sun in her abdomen.</p>
+ <div class="vePrize"><div class="veGem">◆</div><div><small>${sealed?'SEAL CLAIMED':'FIRST VICTORY'}</small><h3>Seal of Light</h3><p>Permanent · +25% critical damage.</p></div></div>
+ ${button(sealed?'Challenge again &nbsp; ›':'Challenge Solmora &nbsp; ›','startSolmora()','primary')}
+ <div class="row">${button('Armory',"openPage('Armory')")} <p>Your loadout · Free retries</p></div>
+ </div><div class="veCaption sunCap">${compact(solHP)} HP &nbsp; / &nbsp; THREE PHASES</div>`
+}
+
+const solMoves={
+ eyes:['Thousand Eyes','Sidestep the marked beams',1.21,2.39,230],
+ rain:['Solar Rain','Keep moving off the circles',1.31,2.36,270],
+ dive:['Consumption','Dodge across her path',1.44,1.64,450],
+ swarm:['Plague of Light','Outrun the explosive moths',1.19,4.86,180],
+ expose:['Divine Exposure','Find a turquoise shadow',5,1.42,2500]
+}
+function startSolmora(){startRun(0,2)}
+function beginSun(){
+ solOpen()
+ let {a}=temple
+ a.position.set(0,16,-7);a.rotation.set(0,0,0)
+ player.p.set(0,0,16);player.pitch=.55
+ run.sun={a,p:a.position,id:37,h:7,r:2.7,hp:solHP,max:solHP,boss:true,major:true,flash:0,phase:1,plan:0,
+ next:4.6,noon:20,cycle:0,beat:0,note:0,shield:2.4,angle:PI,change:-5,broken:0}
+ enemies.push(run.sun)
+ solPose(a,0,1,null);sound('rise')
+}
+function solHUD(){
+ let e=run.sun,s=e.skill,f=unit(e.hp/e.max),msg='',phase=['','Worship','Wrath','Eclipse'][e.phase]
+ if(s){
+ let t=s.time,bar=unit(t<0?1+t/s.wind:1-t/s.act)
+ if(s.kind==='expose'){
+ let cover=solShade(player.p),ok=t<0?cover&&!cover.bad:s.safe
+ let status=ok?'SHELTERED':t>=0?'EXPOSED':cover?.bad?'FALSE SANCTUARY · MOVE':'FIND TURQUOISE COVER'
+ msg=`<div class="tell sunTell"><b>DIVINE EXPOSURE &nbsp; ${t<0?(-t).toFixed(1)+' s':'☀'}</b> &nbsp; <span class="${ok?'cover':'exposed'}">${status}</span><i style="width:${bar*100}%"></i></div>`
+ }else msg=`<div class="tell"><b>${s.name.toUpperCase()}</b> &nbsp; ${s.tip}<i style="width:${bar*100}%"></i></div>`
+ }
+ html('boss',`<div class="row"><b style="color:#ffe1a9">SOLMORA</b><small>${['','I','II','III'][e.phase]} · ${phase}</small><b class="push">${compact(max(0,e.hp))} HP</b></div><div class="bar"><i style="width:${100*f}%"></i><em style="left:30%"></em><em style="left:70%"></em></div>${msg}`)
+ html('bank',`${e.phase===3?'Wings':'Pillars'} · ${temple.covers.filter(x=>x.active&&!x.bad).length}`)
+}
+function solResult(){
+ let e=run.sun,won=e.dying
+ frame(`<div class="box stack mid"><small class="amber">Deity II &nbsp; / &nbsp; Solmora</small><h1>${won?'Solmora has fallen':'Defeated'}</h1>
+ ${won?`<h2 class="amber">◆ Seal of Light</h2><p>${e.first?'Seal claimed':'Already claimed'} · Critical hits deal 25% more damage<br>${data.seals.length} of 5 divine seals</p>`:`<h3>Phase ${e.phase} &nbsp; · &nbsp; ${Math.ceil(100*e.hp/e.max)}% HP left</h3><p>${e.last} &nbsp; / &nbsp; ${e.cue}</p>`}
+ ${button(won?'Back to Solmora':'Retry',won?"clean();openPage('Deities',1)":'startSolmora()','primary')}${button('Armory',"leave('Armory')")}${button('Lobby','leave()')}</div>`)
+}
+function solDefeat(e){
+ e.dying=sim;e.hp=0;e.skill=null;fire=false;player.inv=4;shake=.064
+ for(let c of temple.covers)c.shadow.visible=c.flag.visible=false
+ for(let w of e.a.wings)if(w.g.parent!==e.a.body)w.g.visible=false
+ e.first=!data.seals.includes('solmora')
+ if(e.first)data.seals.push('solmora')
+ data.kills++;save()
+ sound('crash');sound('toll');alertWave('SOLMORA  /  VANQUISHED',1.94)
+}
+function solMusic(e){
+ if(sim<e.beat)return
+ let n=e.note++,tempo=[0,.315,.255,.203][e.phase]
+ e.beat=sim+tempo
+ if(data.muted||!audioCtx||audioCtx.state!=='running')return
+ let t=audioCtx.currentTime,root=[73.42,77.78,65.41,69.3][floor(n/8)%4]
+ function play(hz,volume,len,type){
+ let o=audioCtx.createOscillator(),g=audioCtx.createGain()
+ o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.026)
+ g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+len)
+ }
+ if(n%4===0){play(root,.08,1.13,'triangle');play(root*1.501,.034,1.48,'sine')}
+ let hz=root*[4,6,8,6,4,4.24,6,3][n%8]
+ play(hz,.025,.72,'sine');play(hz*2.011,.012,.33,'sine')
+ if(e.phase===3&&n%2)play(root*.5,.062,.21,'triangle')
+}
+function solHit(e,s){
+ if(screen!=='play'||e.dying)return
+ if(s.kind==='expose')player.inv=0
+ if(player.inv>0)return
+ e.last=s.name;e.cue=s.tip;hurt(s.dmg)
+}
+function solBreak(e,c){
+ if(!c.active)return
+ c.active=false;c.g.visible=c.shadow.visible=c.flag.visible=false
+ let p=V(c.x,2.63,c.z)
+ burst(p,gold,28,8);burst(p,obsidian,34,11);shake=.067;sound('crash')
+ if(!c.wing)e.broken++
+}
+function solPhase(e,phase){
+ let {a,covers}=temple
+ e.phase=phase;e.skill=null;e.plan=0;e.change=sim;e.next=sim+2.2
+ if(e.noon<sim+2)e.noon=sim+2
+ e.begin=e.p.clone()
+ sound('wail');shake=.062
+ if(phase===2){
+ let nearest=covers.filter(c=>c.active).sort((c,d)=>Math.hypot(player.p.x-c.x,player.p.z-c.z)-Math.hypot(player.p.x-d.x,player.p.z-d.z))[0]
+ solBreak(e,nearest)
+ alertWave('II  /  WRATH',1.36);hint('Her dives can shatter pillars',2.15)
+ drop(player.p.clone().multiplyScalar(.45))
+ }else{
+ alertWave('III  /  ECLIPSE',1.51);hint('Take cover behind fallen wings',2.57)
+ a.parts=a.coreParts
+ for(let c of covers)if(c.active)solBreak(e,c)
+ for(let w of a.wings){
+ let g=w.g
+ temple.root.attach(g);w.from=g.position.clone();w.rot=g.quaternion.clone()
+ }
+ let u=sky.material.uniforms;u.eclipse.value=1;u.aura.value.set(0xfa5d17)
+ scene.fog.color.set(0xac4b45);scene.fog.density=.019
+ daylight.hemi.intensity=1.26;daylight.rim.color.set(0xff6025)
+ }
+}
+function solLand(e,f){
+ let {a,covers}=temple
+ for(let i=0;i<4;i++){
+ let w=a.wings[i],g=w.g,c=covers[8+[3,2,0,1][i]],k=ease(f)
+ g.position.lerpVectors(w.from,V(c.x,1,c.z),k);g.position.y+=sin(PI*f)*4
+ g.scale.setScalar(1-.76*k)
+ g.quaternion.copy(w.rot);g.rotateZ(w.side*f*1.87);g.rotateY(f*1.7)
+ if(f>=1){
+ g.visible=false;a.body.add(g)
+ c.active=c.g.visible=true
+ burst(V(c.x,1,c.z),gold,28,9)
+ if(solSolid(c,player.p,.36)){
+ player.p.x=c.x+c.s*2.2;player.p.z=c.z+c.c*2.2
+ }
+ }
+ }
+ if(f>=1){sound('crash');shake=.082;e.landed=true}
+}
+function solShadowSetup(e){
+ let available=temple.covers.filter(c=>c.active)
+ // Reserve at least three valid shelters. Mark the traps before the countdown starts.
+ let count=e.phase===1?0:min(available.length-3,e.phase===3?1:2)
+ let targets=available.slice().sort((a,b)=>cos(a.t-e.cycle*2.4)-cos(b.t-e.cycle*2.4)).slice(0,max(0,count))
+ for(let c of available){
+ c.bad=targets.includes(c)
+ c.flag.visible=c.shadow.visible=true
+ c.mark.material.color.set(c.bad?0x6e092f:0x122542)
+ c.border.material.color.set(c.bad?solFalse:solSafe)
+ }
+ if(targets.length)hint('FALSE SANCTUARY · Avoid red shadows',2.49)
+}
+function solCast(e,kind){
+ let [name,tip,wind,act,dmg]=solMoves[kind],from=e.p.clone(),p=player.p
+ let s=e.skill={name,kind,tip,wind,act,dmg,from,time:-wind,marks:[],moths:[],hits:0,done:false}
+ if(kind==='expose'){
+ e.cycle++;e.noon=sim+25
+ solShadowSetup(e);sound('toll')
+ }else if(kind==='dive'){
+ let v=p.clone().sub(from);v.y=0
+ if(v.length()<.1)v.set(0,0,1)
+ v.normalize()
+ let distance=clamp(Math.hypot(p.x-from.x,p.z-from.z)+4.3,6,37)
+ let end=from.clone().addScaledVector(v,distance);veBoundary(end,19.65)
+ end.y=e.phase===3?4.64:7.6
+ s.end=end;s.angle=Math.atan2(v.x,v.z)
+ if(e.phase===2&&e.broken<4){
+ let best=Infinity
+ for(let c of temple.covers)if(c.active){
+ let x=c.x-from.x,z=c.z-from.z,l=x*v.x+z*v.z
+ if(l>0&&l<distance&&l<best&&abs(x*v.z-z*v.x)<3.46){best=l;s.pillar=c}
+ }
+ }
+ }else if(kind==='swarm'){
+ for(let i=0;i<7;i++){
+ let t=i*tau/7
+ s.moths.push({p:from.clone().add(V(4*sin(t),cos(t*2)*1.5,3*cos(t))),delay:i*.31,dir:t})
+ }
+ }
+ if(kind!=='expose')sound(kind==='eyes'?'arc':kind==='dive'?'launch':'rise')
+}
+function solActions(e,s,dt){
+ let u=s.time+=dt,p=player.p,phase=e.phase
+ if(s.kind==='expose'){
+ let cover=solShade(p)
+ if(u<0&&Math.ceil(-u)!==s.count){s.count=Math.ceil(-u);sound('toll')}
+ if(u>=0&&!s.done){
+ s.done=true;s.safe=!!cover&&!cover.bad;shake=s.safe?.032:.094
+ sound('nova');sound('crash')
+ if(!s.safe)solHit(e,s)
+ else hint('SHELTER HELD',1.16)
+ }
+ if(u>=s.act)for(let c of temple.covers)c.bad=c.flag.visible=c.shadow.visible=false
+ }else if(s.kind==='rain'||s.kind==='eyes'){
+ let rain=s.kind==='rain',interval=rain?.47:.41
+ if(s.marks.length<6&&u>=-s.wind+s.marks.length*interval){
+ let n=s.marks.length,v=player.vel.clone();v.y=0
+ let aim=p.clone();aim.y=0
+ if(n%2)aim.addScaledVector(v,.41)
+ veBoundary(aim,20.84)
+ let start=rain?aim.clone().add(V(0,21,0)):e.a.wings[n%4].g.localToWorld(V((n%4<2?-1:1)*(n%2?5.52:8.42),n%2?-3.29:3.69,.7))
+ let r=rain?2.66:1.61
+ s.marks.push({aim,start,r,at:u+s.wind*.69})
+ }
+ for(let m of s.marks){
+ if(!m.done&&u>=m.at){
+ m.done=true;sound(rain?'thump':'arc')
+ let v=m.aim.clone().sub(m.start),l=v.length();v.normalize()
+ let dist=solRay(m.start,v,l),end=m.start.clone().addScaledVector(v,dist)
+ if(!rain)beam(m.start,end,0xff691c,.21,.21)
+ burst(end,0xffaa27,9,6)
+ if(Math.hypot(p.x-end.x,p.z-end.z)<m.r&&end.y<1.5&&p.y<(rain?1.45:3.9))solHit(e,s)
+ }
+ }
+ }else if(s.kind==='dive'){
+ let f=ease(u/.89)
+ e.p.lerpVectors(s.from,s.end,f);e.p.y-=sin(f*PI)*(phase===3?1.12:4.5)
+ if(u>0&&u<.91){
+ if(s.pillar&&Math.hypot(s.pillar.x-e.p.x,s.pillar.z-e.p.z)<3.62)solBreak(e,s.pillar)
+ if(!s.done&&Math.hypot(e.p.x-p.x,e.p.z-p.z)<3.15){s.done=true;solHit(e,s)}
+ }
+ }else if(s.kind==='swarm'){
+ for(let m of s.moths){
+ let age=u-m.delay
+ if(age<0||m.dead)continue
+ if(!m.target){
+ m.target=p.clone();m.target.y=.68
+ m.lifetime=clamp(m.p.distanceTo(m.target)/14,.46,1.82)
+ m.from=m.p.clone();sound('spit')
+ }
+ let k=unit(age/m.lifetime)
+ m.p.lerpVectors(m.from,m.target,k);m.p.y+=1.28*sin(k*PI)
+ if(k===1||ground(m.p.x,m.p.z)>m.p.y){
+ m.dead=true;burst(m.p,0xff9232,17,5);sound('thump')
+ if(Math.hypot(p.x-m.p.x,p.z-m.p.z)<2.28&&abs(p.y-m.p.y)<1.55)solHit(e,s)
+ }
+ }
+ }
+ if(u>=s.act){
+ e.next=sim+(phase===1?.91:phase===2?.59:.39)
+ e.skill=null
+ }
+}
+function solStep(dt){
+ let e=run.sun,a=e.a,p=player.p
+ if(e.dying){
+ let f=unit((sim-e.dying)/1.96)
+ a.rotation.z+=dt*1.47*f;a.scale.setScalar(1-ease(f))
+ a.position.y=max(.32,a.position.y-dt*4)
+ if(rand()>.58)burst(a.position,0xffc047,6,11)
+ if(f>=1)endTrial(true)
+ return
+ }
+ solMusic(e)
+ if(sim<2.4){
+ let f=ease(sim/2.4)
+ e.p.y=16-8.25*f;player.pitch=.55-.3*f;player.yaw=0
+ cameraStep(dt);solPose(a,sim,1,null)
+ if(f>.65&&!e.intro){e.intro=true;sound('boss')}
+ return
+ }
+ movePlayer(dt);cameraStep(dt)
+ if(fire)attack()
+ if(e.dying)return
+ let phase=e.hp<=solHP*.3?3:e.hp<=solHP*.7?2:1
+ if(phase!==e.phase&&e.skill?.kind!=='expose')solPhase(e,phase)
+ let change=sim-e.change,grounded=e.phase===3
+ if(grounded&&!e.landed){
+ let f=unit(change/1.74)
+ e.p.lerpVectors(e.begin,V(0,4.65,0),ease(f));solLand(e,f)
+ solPose(a,sim,3,null,1);return
+ }
+ if(!e.skill&&sim>=e.noon)solCast(e,'expose')
+ if(!e.skill&&sim>=e.next){
+ let order=e.phase===1?['eyes','rain','swarm']:grounded?['dive','rain','swarm','dive']:['dive','eyes','swarm','rain','dive']
+ let kind=order[e.plan%order.length]
+ let remain=e.noon-sim
+ if(solMoves[kind][2]+solMoves[kind][3]<remain){solCast(e,kind);e.plan++}
+ else if(e.phase>1&&remain>3.12){solCast(e,'dive')}
+ }
+ let s=e.skill
+ if(s)solActions(e,s,dt)
+ if(screen!=='play')return
+ if(s?.kind==='expose'){
+ let f=ease((s.time+s.wind)/1.56)
+ e.p.lerpVectors(s.from,V(0,grounded?6.6:11.68,0),f)
+ }else if(s?.kind!=='dive'){
+ if(!grounded){
+ e.angle+=dt*(e.phase===1?.29:.49)
+ let v=V(sin(e.angle)*6.62,7.83+.41*sin(sim*2.4),cos(e.angle)*6.62).sub(e.p)
+ e.p.add(v.clampLength(0,dt*5.41))
+ }else{
+ let v=p.clone().sub(e.p);v.y=0
+ if(v.length()>6.3)e.p.addScaledVector(v.normalize(),dt*7.91)
+ e.p.y=mix(e.p.y,4.64+.18*sin(sim*7),unit(dt*6))
+ }
+ }
+ a.rotation.y=s?.kind==='dive'?s.angle:Math.atan2(p.x-e.p.x,p.z-e.p.z)
+ e.flash=max(0,e.flash-dt)
+ solPose(a,sim,e.phase,s,grounded?1:0,e.flash)
+}
+
+function solEffects(){
+ let e=run.sun,s=e.skill,p=e.p
+ if(e.phase!==3)for(let w of e.a.wings)sunBlink(w,sim,s?.kind==='eyes'||s?.kind==='expose'?1:0)
+ for(let c of temple.covers)if(c.flag.visible){
+ c.flag.rotation.y=sim*2.64;c.flag.position.y=(c.wing?6.65:10.35)+.31*sin(sim*4)
+ if(c.bad)for(let k of sides)blockFx(c.x+5*c.s,.163,c.z+5*c.c,.22,.085,4.43,solFalse,c.t+k*.83)
+ }
+ for(let {g,k} of e.a.horns){
+ let v=g.localToWorld(V(2.83*k,3.04,0))
+ for(let i=0;i<8;i++){
+ let f=(sim*1.31+i/8)%1,d=.132*(1-f)
+ blockFx(v.x+k*f*sin(i*32),v.y+f*1.89,v.z+f*cos(i*5),d,d,d,i%2?0xffbc36:white,sim)
+ }}
+ if(e.dying){
+ let t=sim-e.dying
+ bandFx(p,t*11,.31,.25,.47*(1-t*.51),0xffde62,76)
+ return
+ }
+ if(!s)return
+ let u=s.time,t=unit(1+u/s.wind)
+ if(s.kind==='expose'){
+ let sun=e.a.heart.localToWorld(V(0,0,1.67)),c=0xffb01e
+ if(u<0){
+ for(let j=0;j<77;j++){
+ let k=(sim*.78+j*.083)%1,b=j*2.399+sim*.45,r=(1-k)*11+.37
+ let h=.054+.19*t
+ blockFx(sun.x+sin(b)*r,sun.y+r*cos(b),sun.z+sin(67*j)*r*.59,h,h,h,j%2?c:white,b,sim*7)
+ }
+ for(let j=0;j<3;j++)bandFx(V(),2+t*4+j*.6,.12,.18,.17,j?c:white,60,4,sim+j)
+ }else{
+ let r=u*36
+ for(let j=0;j<5;j++)bandFx(V(),r+j*.49,.26,.38,.51+j*.11,j%2?white:c,112)
+ for(let j=0;j<90;j++){
+ let b=j*2.39
+ blockFx(sin(b)*r,.9+sin(j*77)*.83,cos(b)*r,.48,3.6,.42,c,b,.22)
+ }}
+ }else if(s.kind==='dive'){
+ let from=s.from,end=s.end,l=Math.hypot(end.x-from.x,end.z-from.z)
+ for(let i=0;i<32;i++){
+ let k=i/31,x=mix(from.x,end.x,k),z=mix(from.z,end.z,k)
+ if(u>0&&k<ease(u/.89))continue
+ for(let side of sides)blockFx(x+side*cos(s.angle)*3.15,.13,z-side*sin(s.angle)*3.15,.158,.065,l/31+.03,i%3?0xea1948:white,s.angle)
+ if(i%3===1)for(let side of sides)blockFx(x+side*cos(s.angle)*.44,.14,z-side*sin(s.angle)*.44,.2,.074,1.27,0xff3934,s.angle-side*.79)
+ }
+ }else if(s.kind==='rain'||s.kind==='eyes'){
+ for(let {aim,start,r,at,done} of s.marks){
+ let f=unit(1+(u-at)/(.69*s.wind))
+ if(done){if(u-at<.41)bandFx(aim,r+.6*(u-at),.19,.22,.22,0xffb924,24);continue}
+ sigil(aim,r,f,0xff1642)
+ if(s.kind==='rain'){
+ let y=(1-f)*20
+ for(let j=0;j<6;j++)blockFx(aim.x,y+j*.67,aim.z,.91-j*.12,.74,.91-j*.12,j%2?0xff6612:white,sim*7,j)
+ }else{
+ for(let j=0;j<16;j++){
+ let k=j/16
+ blockFx(mix(start.x,aim.x,k),mix(start.y,aim.y,k),mix(start.z,aim.z,k),.1,.1,.1,j%2?0xff2048:white,sim)
+ }
+ }}
+ }else if(s.kind==='swarm'){
+ for(let m of s.moths)if(!m.dead){
+ let v=m.p
+ blockFx(v.x,v.y,v.z,.37,.71,.37,0x231b2f,m.dir)
+ for(let k of sides){
+ let t=sin(sim*19+m.dir)
+ blockFx(v.x+k*.52,v.y+.13,v.z,.92,.66,.19,0xff8d13,0,k*t)
+ blockFx(v.x+k*.52,v.y+.13,v.z+.124,.31,.31,.13,white,0,k*t)
+ }
+ if(m.target)sigil(V(m.target.x,0,m.target.z),2.28,unit((u-m.delay)/m.lifetime),0xd8234c)
+ }
+ }
+}
+
 function wallHit(origin,dir){
  ray.set(origin,dir);let d=75
  if(dir.y<0)d=min(d,-origin.y/dir.y)
+ if(run.solar)return solRay(origin,dir,d)
  if(run.deity)return d
  for(let a of ['x','z'])if(dir[a])d=min(d,(Math.sign(dir[a])*21.7-origin[a])/dir[a])
  for(let o of blocks){
@@ -3851,6 +4583,7 @@ function injure(e,amount,point,crit){
  if(e.role==='guard'&&!crit){amount*=.4;burst(point,0xd9e1f2,2,2.4)}
  e.hp-=amount;e.flash=.155;e.side=point.x>e.p.x?1:-1;marker=.15;$('marker').style.color=crit?'#ffd040':'white'
  if(e.hp>0){burst(point,crit?gold:0xff9071,3);return}
+ if(run.solar){solDefeat(e);return}
  if(run.deity){defeatVeyr(e);return}
  $('marker').style.color='#ff504e';if(!run.practice)data.kills++;run.kills++
  if(e.elite)eliteDeath(e)
@@ -3898,7 +4631,7 @@ function attack(){
  let hit=new Set(),first=null
  for(let e of enemies){
  if(e.hp<=0)continue
- let pt=e.p.clone();pt.y+=run.deity?1.6:e.h*.46
+ let pt=e.p.clone();pt.y+=run.solar?-1.43:run.deity?1.6:e.h*.46
  let d=pt.clone().sub(o),r=d.length();d.normalize()
  if(r>reachOf(id)+e.r||id!==24&&d.dot(facing)<=.29||wallHit(o,d)+e.r<r)continue
  let crit=critRoll()
@@ -3954,7 +4687,7 @@ function attack(){
 }
 function hurt(amount){
  let p=player
- if(run.deity&&run.ve.dying||p.inv>0||screen!=='play'||run.delay>0)return
+ if(run.deity&&(run.solar?run.sun:run.ve).dying||p.inv>0||screen!=='play'||run.delay>0)return
  p.hp-=round(amount*(1-sk(8)*.03));p.rest=4;flash=.86;p.inv=.51;shake=.043;sound('hurt')
  if(p.hp<=0){
  if(p.revive){p.hp=p.max;p.revive=false;p.inv=3;hint('SECOND WIND · Revived');return}
@@ -4157,7 +4890,7 @@ function monsterStep(e,dt){
 function simulate(dt){
  sim+=dt;if(run.pulses.length)run.pulses=run.pulses.filter(a=>sim-a.start<a.life);run.since+=dt;tipFor-=dt;waveFor-=dt;marker-=dt;flash=max(0,flash-2*dt)
  if(run.deity){
- veStep(dt);if(screen!=='play')return
+ if(run.solar)solStep(dt);else veStep(dt);if(screen!=='play')return
  }else{
  movePlayer(dt);cameraStep(dt);pathsToPlayer()
  if(fire)attack()
@@ -4207,7 +4940,7 @@ function loop(now){
  if(screen==='play'){animateMap(clock);drawPlay()}
  }else if(now-lastDraw>33){
  lastDraw=now
- if(screen==='Deities')vePreview(clock)
+ if(screen==='Deities')selected===1?solPreview(clock):vePreview(clock)
  else if(screen==='home')homeView(clock)
  else if(preview)renderPreview(clock)
  }
