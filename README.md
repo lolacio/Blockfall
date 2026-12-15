@@ -1,0 +1,25 @@
+<img src="./icon-192.png" alt="Blockfall crowned skull" width="108">
+
+# Blockfall • Endless Siege
+
+[Play Blockfall](https://lolacio.github.io/Blockfall/)
+
+Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss every five waves and a major boss every ten. The Armory has 25 weapons to unlock and upgrade. Try any of the 20 bosses in the Monster Gallery with loaner gear.
+
+## Install on iPad
+
+1. Open [the game](https://lolacio.github.io/Blockfall/) in Safari.
+2. Tap **Share** and **Add to Home Screen**. If **Open as Web App** appears, leave it on.
+3. Tap **Add**. Launch **Blockfall** from the Home Screen while online once before playing offline.
+
+Use the left side to move. Drag beyond the thumbstick to sprint. Drag on the right to look, or drag Fire to aim while shooting. Adjust sizes and sensitivity in Settings.
+
+## Desktop
+
+Move with WASD. Shift sprints, Space jumps, C slides and Q dashes. Aim with the mouse, hold left click to attack and right click to focus. Use R to reload, number keys or the wheel to switch slots, and P to pause.
+
+## Saves and hosting
+
+Progress is saved on this device in browser storage. A Home Screen installation can have its own save. Use the same installation each time to continue.
+
+This repository is the self-contained web release. Serve this directory over HTTPS or localhost for installation and offline caching. The game logic, models, styles, Three.js, fonts and third-party notices are embedded in index.html. The service worker caches the game and icons for offline play.
