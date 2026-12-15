@@ -6,6 +6,14 @@
 
 Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss every five waves and a major boss every ten. The Armory has 25 weapons to unlock and upgrade. Try any of the 20 bosses in the Monster Gallery with loaner gear.
 
+## Rebirths and faster runs
+
+In Settings on iPad, Controls on desktop, or the pause menu, set **Wave cooldown** to **Off** to start the next wave immediately. The default is three seconds.
+
+Clear wave 50 in your current life to claim one rebirth. Every ten additional waves adds another, so wave 100 awards six in a single reset and wave 110 awards seven. Each rebirth gives one crystal in addition to the existing first-clear crystal rewards.
+
+After your first rebirth, tap **Skip to boss** or press **B** in a normal run. This starts the next mini-boss or major boss without the opening horde. Current health, maximum health and weapon damage drop to one eighth for this fight. Victory restores your normal stats at your remaining health percentage. You earn the boss wave reward and progress, with no rewards for the skipped waves.
+
 ## Deity I • Veyr, God of Regret
 
 Choose **Deities → Challenge Veyr** in the lobby. The Black Mirror is a standalone fight with your own loadout and free retries. Move off your recorded path, jump the gold ring and slide under the violet one. The first victory grants the Seal of Regret, which permanently reduces dash cooldown by 10% across rebirths.
