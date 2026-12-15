@@ -70,14 +70,9 @@ svg{height:1.13em;width:1.13em;vertical-align:middle;fill:currentColor;display:i
 #announce{top:27%;font:43px Bar;letter-spacing:1.4px;text-shadow:0 3px #1b1831,0 0 14px #161633}
 #hint{bottom:164px;font-size:23px}#flash{position:absolute;inset:0;box-shadow:inset 0 0 130px 25px #fc1540;opacity:0}
 #radar{position:absolute;top:105px;right:36px;background:#10182ace;border:2px solid #fff7;border-radius:50%}
-.ward,#rear,#blocked{position:absolute;pointer-events:none;white-space:nowrap;left:50%;transform:translateX(-50%);font:800 clamp(14px,1.35vw,20px)/1.2 Bar;letter-spacing:.8px;background:#10152af5;box-shadow:0 3px 0 #0b0a1c88;border-radius:4px;padding:3px 9px}
-.ward{transform:translate(-50%,-100%);border:1px solid currentColor;padding:2px 8px 6px}
-.ward i{display:block;height:3px;position:absolute;bottom:0;left:0;background:currentColor}
-.ward:after,#rear:after{content:"";border:6px solid transparent;border-top-color:currentColor;position:absolute;top:100%;left:calc(50% - 6px)}
-.ward.matched b:before{content:"✓ ";color:white}
-#blocked{top:55%;color:#ffdc77}
+#rear{position:absolute;pointer-events:none;white-space:nowrap;left:50%;transform:translateX(-50%);font:800 clamp(14px,1.35vw,20px)/1.2 Bar;letter-spacing:.8px;background:#10152af5;box-shadow:0 3px 0 #0b0a1c88;border-radius:4px;padding:3px 9px}
+#rear:after{content:"";border:6px solid transparent;border-top-color:currentColor;position:absolute;top:100%;left:calc(50% - 6px)}
 #rear{top:63%;color:#ffae60;border-bottom:2px solid currentColor}
-.slot.counter{outline:3px solid #fff88b;outline-offset:3px;box-shadow:0 0 21px #ffb500}
 
 .arsenal{width:100%;display:grid;grid-template-columns:314px 1fr 356px;grid-template-rows:61px 1fr;gap:21px 19px;min-height:0}
 .sections{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
@@ -2304,8 +2299,7 @@ function setupHUD(){
  <canvas id="threat" width=1240 height=80></canvas><canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
  <div id="belt">${held.map((h,i)=>`<div class="slot ${h?'':'off'}" id="s${i}"><img src="${pics[h?h.id:i]||pics[0]}"><b>${i+1}</b>${h?'':icon('lock')}<span id="a${i}">${slots[i]||'Reserve'}</span></div>`).join('')}</div>
  <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.solar?'Temple of Noon':run.deity?'The Black Mirror':run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
- <div id="rear" hidden>BEHIND YOU</div><div id="blocked" hidden></div>
- <div class="ward" id="ward0" hidden></div><div class="ward" id="ward1" hidden></div><div class="ward" id="ward2" hidden></div>
+ <div id="rear" hidden>BEHIND YOU</div>
  <div id="aim"></div><div id="marker">×</div><div id="flash"></div>`
  if(run.deity)hud.firstElementChild.classList.add('divine')
  if(tablet)mountPad()
@@ -2458,7 +2452,7 @@ function wave(){
  let n=run.practice?0:hordeSize(w,run.skip)
  for(let i=0;i<n;i++)run.queue.push(pool[i<pool.length?i:floor(rand()*pool.length)])
  mixHorde(w,run.queue)
- planTactics(w);run.blocked=null
+ run.splitAt=w>=8&&!run.practice?2.3+rand()*1.8:Infinity
  let debut=lateHorde.find(v=>v[1]===w)
  if(debut&&!run.practice&&!run.skip)hint(debut[0].toUpperCase()+' · '+debut[8],4.2)
  run.reward=round(min(1e290,100*pow(2,(w-1)/5)*(major?3:boss?2:1)*(1+.06*sk(7))*(1+data.reb*.5)));run.base=run.reward
@@ -2501,9 +2495,7 @@ function spawn(id,boss=false,near=null,plain=false){
  let e=enemies[enemies.length-1]
  e.role=boss?null:roles[id]||null;e.slot=(slotSeed+=2.39996);e.flank=rand()<.5?-1:1;e.strafe=rand()<.5?-1:1;e.flip=1+rand()*2;e.special=id>=36?.71+rand()*.71:1.3+rand()*1.6
  // Elites roll at random from wave 6, more often as the waves climb.
- let ward=!boss&&!plain&&!near&&run.wards.get(run.queue.length)
- if(ward)giveWard(e,ward)
- else if(!boss&&!plain&&!run.practice&&w>=6&&rand()<min(.24,.03+w*.0045))makeElite(e)
+ if(!boss&&!plain&&!run.practice&&w>=6&&rand()<min(.24,.03+w*.0045))makeElite(e)
  burst(p,0xb674ff,9,3)
 }
 function makeElite(e){
@@ -3011,7 +3003,6 @@ function drawEffects(){
  for(let e of enemies){
  let m=e.move,p=e.p
  if(e.id>=36&&!run.deity)hordeOverlap(e)
- if(e.ward&&e.hp>0)wardFx(e)
  if(e.elite&&e.hp>0)bandFx(V(p.x,ground(p.x,p.z),p.z),e.r+.45,.05,.1,.06,e.eliteColor,26,3,sim*2)
  if(!m)continue
  if(m.late){lateFx(e,m);continue}
@@ -3230,7 +3221,7 @@ function splash(point,target,damage,r,id,c,crit=false){
  if(e.hp<=0)continue
  let pos=centerOf(e),d=pos.distanceTo(point)
  if(d>=r+e.r&&target!==e)continue
- if(!e.boss&&(!e.ward||e.ward===guns[id][1])){
+ if(!e.boss){
  if(id===20)e.frozen=sim+1.2
  if(id===21){e.pull=sim+1;e.anchor=point}
  }
@@ -5215,51 +5206,6 @@ function lateFx(e,m){
  }}
 }
 
-// Schedule only ordinary ground attackers. A ward names an equipped class, including reserve gear.
-const wardColors=[0,0xbaff52,0xffaf52,0xff82cc,0x54ffeb]
-function planTactics(w){
- run.splitAt=w>=8&&!run.practice?2.3+rand()*1.8:Infinity
- run.wards=new Map()
- if(w<71||w%5===0||run.practice||run.skip||w!==71&&rand()>min(.84,.46+(w-71)*.011))return
- let types=[...new Set(held.filter(h=>h&&h.type>0).map(h=>h.type))]
- if(!types.length)return
- let pool=run.queue.map((id,i)=>i>=3&&[0,3,6,8,9,20,21,33,34,36,37,38,39].includes(id)?i:-1).filter(i=>i>=0)
- let n=min(pool.length,1+(w>=86&&rand()<.66?1:0)+(w>=101&&rand()<.48?1:0))
- for(let i=0;i<n;i++){
- let part=pool.slice(floor(i*pool.length/n),floor((i+1)*pool.length/n))
- let index=part[floor(rand()*min(part.length,w===71?4:part.length))]
- let type=types.includes(4)&&(w===71||rand()<.34)?4:types[floor(rand()*types.length)]
- run.wards.set(run.queue.length-index-1,type)
- if(types.length>1)types.splice(types.indexOf(type),1)
- }
-}
-function giveWard(e,type){
- // Keep a basic side weapon viable even deep into endless mode.
- let best=max(...held.filter(h=>h?.type===type).map(h=>h.dmg*(type===2?pellets(h.id):1)))
- if(!(best>0))return
- e.ward=type
- e.hp=e.max=min(e.max,best*[0,28,4,3,6][type])
-}
-function wardBlock(e,point){
- if(!e.ward||held[player.sel].type===e.ward)return false
- if(!(e.blockUntil>sim)){
- e.blockUntil=sim+.28
- burst(point,wardColors[e.ward],7,3)
- sound('ice')
- run.blocked=e
- }
- return true
-}
-function wardFx(e){
- let p=e.p,r=e.r+.27,c=wardColors[e.ward],flash=e.blockUntil>sim
- bandFx(p,r,.09,.075,.08,c,24,4,sim*1.7)
- for(let j=0;j<4;j++){
- let a=sim*1.9+j*PI/2,x=p.x+sin(a)*r,z=p.z+cos(a)*r,y=p.y+e.h*(.53+.12*sin(sim*4+j*PI))
- blockFx(x,y,z,.2,.2,.07,flash?white:c,a,PI/4)
- blockFx(x,y,z,.09,.09,.1,0x191631,a,PI/4)
- for(let k of sides)blockFx(x,y+.22*k,z,.062,.12,.05,c,a)
- }
-}
 // Pin the direction at the instant the pack breaks formation. Turning to face
 // the ambush works, while walking still makes the pack track its target.
 function splitPack(){
@@ -5268,7 +5214,7 @@ function splitPack(){
  if(enemies.some(e=>e.route||e.rushUntil>sim))return
  let t=player.p,s=sin(player.yaw),c=cos(player.yaw),pack=[]
  for(let e of enemies){
- if(e.boss||e.fly||e.cast||e.move||e.ward||e.birth>0||e.frozen>sim||e.flanked||ranged.has(e.role)||e.id>=36)continue
+ if(e.boss||e.fly||e.cast||e.move||e.birth>0||e.frozen>sim||e.flanked||ranged.has(e.role)||e.id>=36)continue
  let x=e.p.x-t.x,z=e.p.z-t.z,d=Math.hypot(x,z)
  if(d<5||d>24||x*s+z*c>1)continue
  pack.push({e,lateral:x*c-z*s})
@@ -5309,37 +5255,20 @@ function flankGoal(e,dist){
  return goal
 }
 function enemyTint(e,base){
- return e.boss?'#ffbf44':e.ward?hex(wardColors[e.ward]):e.route||e.rushUntil>sim?'#ff9045':e.elite?hex(e.eliteColor):base
+ return e.boss?'#ffbf44':e.route||e.rushUntil>sim?'#ff9045':e.elite?hex(e.eliteColor):base
 }
 function tacticsHUD(){
- let rear=false,i=0,marks=[],p=player
+ let rear=false,p=player
  for(let e of enemies){
  if(e.hp<=0)continue
  if(e.rushUntil>sim||e.route?.behind){
  let dx=e.p.x-p.p.x,dz=e.p.z-p.p.z,d=Math.hypot(dx,dz)
  if(d<6.5&&dx*sin(p.yaw)+dz*cos(p.yaw)>.42*d)rear=true
  }
- if(!e.ward)continue
- let v=e.p.clone();v.y+=e.h+.4
- if(v.clone().sub(cam.position).dot(facing)<.1)continue
- v.project(cam)
- if(abs(v.x)>.99||v.y< -1)continue
- let x=clamp((v.x+1)*50,7,93),y=clamp((1-v.y)*50,21,78)
- if(marks.some(m=>abs(m.x-x)<12&&abs(m.y-y)<5))continue
- marks.push({x,y})
- let el=$('ward'+i++),c=hex(wardColors[e.ward])
- el.hidden=false;el.style.left=x+'%';el.style.top=y+'%';el.style.color=c
- el.classList.toggle('matched',held[p.sel].type===e.ward)
- html(el.id,'<b>'+slots[e.ward].toUpperCase()+' ONLY</b><i style="width:'+Math.ceil(100*e.hp/e.max)+'%"></i>')
  }
- for(;i<3;i++)$('ward'+i).hidden=true
  let a=$('rear')
  if(rear&&a.hidden&&!(run.rearCue>sim)){sound('wail');run.rearCue=sim+3}
  a.hidden=!rear
- let b=run.blocked,show=b&&b.hp>0&&b.blockUntil+.66>sim&&held[p.sel].type!==b.ward
- for(let j=0;j<held.length;j++)$('s'+j).classList.toggle('counter',!!show&&held[j]?.type===b.ward)
- $('blocked').hidden=!show
- if(show)html('blocked','BLOCKED · '+slots[b.ward].toUpperCase()+' ONLY')
 }
 
 function wallHit(origin,dir){
@@ -5355,7 +5284,7 @@ function wallHit(origin,dir){
  return d
 }
 function injure(e,amount,point,crit){
- if(e.hp<=0||e.shield>sim||wardBlock(e,point))return
+ if(e.hp<=0||e.shield>sim)return
  if(choirGuard(e))amount*=.36
  if(e.role==='guard'&&!crit){amount*=.4;burst(point,0xd9e1f2,2,2.4)}
  e.hp-=amount;e.flash=.155;e.side=point.x>e.p.x?1:-1;marker=.15;$('marker').style.color=crit?'#ffd040':'white'
@@ -5455,7 +5384,7 @@ function attack(){
  injure(target,power*(crit?h.crit:1),point,crit);if(!i)sound('hit')
  if(id===14)shockArc(point,target,power*.55,1,color)
  if(id===16&&h.shots%3===0)shockArc(point,target,power*.6,2,color)
- if(id===17&&!target.boss&&(!target.ward||target.ward===k))target.chilled=sim+1.5
+ if(id===17&&!target.boss)target.chilled=sim+1.5
  if(id===19&&!flared){flared=true;splash(point,target,2*power,3.2,id,color);sound('nova')}
  if(id===18&&i<4)beam(V(.18,-.135,-.84).applyQuaternion(cam.quaternion).add(o),point,color)
  }else if(i===0)burst(point,0xffdf87,4,2.6)
