@@ -54,8 +54,9 @@ svg{height:1.13em;width:1.13em;vertical-align:middle;fill:currentColor;display:i
 #hud .frame{width:calc(100vw / var(--s));height:calc(100vh / var(--s))}
 .hp{position:absolute;left:34px;top:30px;min-width:247px}.badge{background:#10182aeb;border:2px solid #ffffff45;box-shadow:0 4px 0 #10112799;padding:9px 16px;border-radius:6px}
 .bar{background:#0c1021;height:13px;border-radius:2px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(#ff7378,#ed3346);transition:width .1s}
-#wavebox,#boss,#belt,#announce,#hint{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
-#wavebox{top:23px;min-width:204px}#boss{top:113px;width:412px;background:#18142cba;padding:6px 12px;border-radius:4px}#boss .bar i{background:#f29a39}
+#wavebox,#boss,#belt,#announce,#hint,#threat{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#threat{top:3px;width:620px;height:40px;pointer-events:none}
+#wavebox{top:42px;min-width:204px}#boss{top:132px;width:412px;background:#18142cba;padding:6px 12px;border-radius:4px}#boss .bar i{background:#f29a39}
 #belt{bottom:26px;display:flex;gap:7px;align-items:end}
 .slot{position:relative;width:111px;height:86px;padding:2px;border:3px solid #90a3bb;background:#131b32de;border-radius:5px;box-shadow:0 4px #080f1e99}
 .slot img{width:100%;height:54px;object-fit:contain;filter:drop-shadow(0 3px #141427)}
@@ -154,8 +155,8 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
  .tablet #hud .frame>.badge.row{right:150px!important}
  .tablet #hud .frame>.badge:last-child{display:none}
  .tablet #hud #clip{left:35px;right:auto;text-align:left}
- .tablet #hud #wavebox{top:31px}
- .tablet #hud #boss{top:154px}
+ .tablet #hud #wavebox{top:48px}
+ .tablet #hud #boss{top:171px}
  .tablet #padGrid{bottom:14%}
  .tablet #floating{top:77%}
 }
@@ -1909,8 +1910,10 @@ function compact(n){if(n<1e4)return round(n).toLocaleString('en-US');let k=min(1
 const cash=n=>`<span class="coin">${compact(n)}</span>`,crys=n=>`<span class="crys">${n}</span>`,owns=id=>data.unlocked.includes(id),perk=i=>data.perks.includes(i),sk=i=>data.skills[i],evo=i=>[10,25,50].filter(x=>data.levels[i][0]>=x).length
 const statNames=['Damage','Fire rate','Magazine','Reload speed','Critical damage','Overcharge'],skills=[
 ['Vitality',450,'+15 max health'],['Power',1200,'+12% base damage',Infinity],['Agility',800,'+3% move speed',12],['Quick hands',1000,'+5% reload speed'],['Frenzy',1300,'+3% fire rate'],['Deadeye',1400,'+1% critical chance',35],['Recovery',1700,'+0.5 HP/s after 4s safe'],['Fortune',2100,'+6% wave earnings'],['Armor',1800,'+3% damage resistance',20]]
-const perks=[['Double jump',1,'Jump a second time in midair.'],['Seed money',1,'Receive 2,500 coins now and each rebirth.'],['Phase dash',2,'Dash twice as often with Q.'],['Reserve slot',3,'Carry an extra item on key 6.'],['Life steal',5,'Heal 2 HP with every kill.'],['Second wind',8,'Revive once per run.'],['Gate anchor',10,'Keep your highest checkpoint on rebirth.'],['Seraph',20,'Keep a celestial shotgun forever.']]
-const levelCost=(id,i)=>round(max(250,guns[id][2]*.2)*[1,.91,.65,.72,.85,1.5][i]*pow(1.35,data.levels[id][i]))
+const perks=[['Double jump',1,'Jump a second time in midair.'],['Seed money',1,'Receive 2,500 coins now and each rebirth.'],['Phase dash',2,'Dash twice as often with Q.'],['Reserve slot',3,'Carry an extra item on key 6.'],['Life steal',5,'Heal 2 HP with every kill.'],['Second wind',8,'Revive once per run.'],['Gate anchor',10,'Start every new life from checkpoint 20.'],['Seraph',20,'Keep a celestial shotgun forever.']]
+// Seraph has no coin price, so upgrades are priced at its damage tier (between Sun Eater and Supernova).
+const worth=id=>guns[id][2]<0?175e6:guns[id][2]
+const levelCost=(id,i)=>round(max(250,worth(id)*.2)*[1,.91,.65,.72,.85,1.5][i]*pow(1.35,data.levels[id][i]))
 const skillCost=i=>round(skills[i][1]*pow(1.54,sk(i)))
 const gatePrice=w=>w===10?6500:round(30000*pow(5,min(8,w/10-2))*pow(4,max(0,w/10-10)))
 function stats(id){
@@ -1985,7 +1988,7 @@ function openPage(k,id=0,keep=false){
  let list=[...bosses,0,1,2,3,4,5,6,7,8,9,20,21,32,33,34,35].map((i,j)=>button(`<small>${j<bosses.length?'W'+(j+1)*5:'·'}</small> ${names[i]}<span class="push">${bosses.includes(i)?icon('skull','#ff797d'):''}</span>`,"openPage('Gallery',"+i+",true)",i===id?'active':'')).join('')
  let menu=`<div class="list" style="width:300px" id="list">${list}</div>`
  let boss=bosses.includes(id)
- nav('Monster gallery',menu+`<div class="box stack" style="flex:1"><div class="row"><h2>${names[id]}</h2><span class="push cap amber">${boss?'Wave '+(bosses.indexOf(id)+1)*5+' · '+(id%2?'Major boss':'Mini-boss'):'Horde'} &nbsp; / &nbsp; ${scales[id]} m</span></div>${viewCanvas(true)}<div class="row"><p style="flex:1">${lore[id]}</p>${boss?button('Practice fight','startRun('+id+')','primary'):''}</div></div>`)
+ nav('Monster gallery',menu+`<div class="box stack" style="flex:1"><div class="row"><h2>${names[id]}</h2><span class="push cap amber">${boss?'Wave '+(bosses.indexOf(id)+1)*5+' · '+(id%2?'Major boss':'Mini-boss'):'Horde · '+(roleNames[roles[id]]||'Brawler')} &nbsp; / &nbsp; ${scales[id]} m</span></div>${viewCanvas(true)}<div class="row"><p style="flex:1">${lore[id]}</p>${boss?button('Practice fight','startRun('+id+')','primary'):''}</div></div>`)
  previewModel(id,true)
  if(!keep&&id)document.querySelector(".list .active")?.scrollIntoView({block:"center"})
  }
@@ -2020,7 +2023,7 @@ function rebirth(){
  let {muted,sens,pad,best,kills,reb,perks,crystals,gates,low}=data
  data={...fresh(),muted,low,sens,pad,best,kills,reb:reb+1,perks,crystals:crystals+1}
  if(perk(1))data.money=2500
- if(perk(6))data.gates.push(max(...gates))
+ if(perk(6)){data.gates.push(20);data.start=20}
  if(perk(7)){data.load[2]=13;data.unlocked.push(13)}
  save();openPage('home')
 }
@@ -2032,6 +2035,28 @@ const lore=['Small and quick. Runs straight at you.','Flies above the crowd and 
 
 
 
+// Horde roles. Each monster fights its own way instead of everyone walking straight at you.
+const roles={0:'flank',21:'flank',35:'flank',3:'charge',9:'pounce',33:'pounce',5:'dive',4:'mortar',1:'gunner',7:'gunner',32:'gunner',2:'guard',6:'slam',34:'brute',8:'hunter',20:'pack'}
+const roleNames={flank:'Flanker',charge:'Charger',pounce:'Pouncer',dive:'Diver',mortar:'Mortar',gunner:'Gunner',guard:'Bulwark',slam:'Slammer',brute:'Bruiser',hunter:'Hunter',pack:'Pack'}
+const surround=new Set(['pack','hunter','slam','brute','guard']),ranged=new Set(['gunner','mortar'])
+Object.assign(lore,{
+ 0:'Small and quick. Circles around to your flank before it strikes.',
+ 1:'Flies above the crowd and aims its violet bolts where you are headed. Change direction.',
+ 2:'A slow front-line guard. Body shots glance off its bone shield, so aim for the head.',
+ 3:'Plants its feet, then charges in a straight line. Step aside and it may slam into a wall.',
+ 4:'Lobs spores where you are headed. Leave the marked circle before it lands.',
+ 5:'Flares, then dives at you and bursts. Shoot it during the flare or back away.',
+ 6:'Raises both fists and slams the ground. Get out of the ring.',
+ 7:'Keeps its distance, strafes and fires three bolts that lead your movement.',
+ 8:'A heavily armored pursuer. It runs you down if you stray far.',
+ 9:'Crouches, then leaps to where you are going. Leave the circle.',
+ 20:'Moves with the pack and closes in from every side.',
+ 21:'A long-limbed undead hunter that circles behind you.',
+ 32:'A floating lamp that strafes and fires leading shots. First appears on wave 63.',
+ 33:'Skitters about, then pounces on your path. First appears on wave 62.',
+ 34:'A waterlogged sailor with a wide, heavy swing. Back well away. First appears on wave 61.',
+ 35:'Banks around to your flank. First appears on wave 66.'})
+const eliteKinds=[['swift','Swift',0x5cf4ff],['brute','Brute',0xff7a3d],['volatile','Volatile',0xffd23f],['splitter','Splitting',0x9dff5a],['frenzy','Frenzied',0xff3d7a]]
 const armSections=['Pistols','SMGs','Shotguns','Explosives','Knives']
 const armStock=slots.map((_,k)=>guns.map((_,i)=>i).filter(i=>guns[i][1]===k).sort((a,b)=>(guns[a][2]<0?Infinity:guns[a][2])-(guns[b][2]<0?Infinity:guns[b][2])))
 function armory(id){
@@ -2127,7 +2152,7 @@ function startRun(practice=0){
  if(practice){let g=guns[id];s={dmg:g[3]*difficulty(start+1)*.19,mag:g[5],time:g[4],reload:g[6],crit:1.85,boost:0}}
  held.push(id<0?null:{...s,id,count:s.mag,shots:0,type:guns[id][1]})
  }
- run={practice,pulses:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
+ run={practice,pulses:[],hazards:[],w:start,kills:0,earn:0,cleared:start,delay:0,alive:0,queue:[],since:0}
  marker=flash=shake=tipFor=waveFor=sim=0
  openPage('play');setupHUD();select(0);sound('start');wave();lock();cameraStep(0);drawPlay()
 }
@@ -2183,7 +2208,7 @@ function setupHUD(){
  hud.innerHTML=`<div class="frame"><div class="hp badge"><div class="row">${icon('heart','#ff5969')}<h3 id="health"></h3><small class="push" id="dash"></small></div><div class="bar"><i id="healthbar"></i></div></div>
  <div id="wavebox" class="badge"><h2 id="wave"></h2><small id="remaining"></small></div>
  <div style="position:absolute;top:30px;right:34px" class="badge row"><span id="purse"></span>${tablet?'':'<kbd>P &nbsp; II</kbd>'}</div>
- <canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
+ <canvas id="threat" width=1240 height=80></canvas><canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
  <div id="belt">${held.map((h,i)=>`<div class="slot ${h?'':'off'}" id="s${i}"><img src="${pics[h?h.id:i]||pics[0]}"><b>${i+1}</b>${h?'':icon('lock')}<span id="a${i}">${slots[i]||'Reserve'}</span></div>`).join('')}</div>
  <div id="clip" class="badge"></div><div style="position:absolute;bottom:32px;left:34px" class="badge"><small>${run.practice?'Practice':'Run earnings'}</small><h3 id="bank"></h3></div></div>
  <div id="aim"></div><div id="marker">×</div><div id="flash"></div>`
@@ -2207,9 +2232,39 @@ function hudStep(){
  let c=$('radar').getContext('2d');c.clearRect(0,0,140,140);c.save();c.translate(70,70);c.rotate(p.yaw)
  c.strokeStyle='#e1e6ff66';c.lineWidth=2;c.strokeRect((-22-p.p.x)*2.5,(-22-p.p.z)*2.5,110,110)
  for(let a of [...enemies,...loot]){
- let x=(a.p.x-p.p.x)*2.5,z=(a.p.z-p.p.z)*2.5,s=min(1,63/Math.hypot(x,z)),r=a.boss?5:3;c.fillStyle=a.hp?a.boss?'#ffbf44':'#ff626d':'#7cffac';c.fillRect(x*s-r,z*s-r,r*2,r*2)
+ let x=(a.p.x-p.p.x)*2.5,z=(a.p.z-p.p.z)*2.5,s=min(1,63/Math.hypot(x,z)),r=a.boss?5:3;c.fillStyle=a.hp?a.boss?'#ffbf44':a.elite?hex(a.eliteColor):'#ff626d':'#7cffac';c.fillRect(x*s-r,z*s-r,r*2,r*2)
  }
  c.restore();c.fillStyle='white';c.beginPath();c.moveTo(70,60);c.lineTo(76,76);c.lineTo(70,73);c.lineTo(64,76);c.fill()
+ drawThreat()
+}
+const hex=n=>'#'+n.toString(16).padStart(6,'0'),threatPos=V()
+// Off-screen threat strip. The middle is where you are looking, the sides are your flanks and both ends are behind you.
+function drawThreat(){
+ let cv=$('threat');if(!cv)return
+ let c=cv.getContext('2d'),W=620,mid=W/2,p=player,half=Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),fov=half/PI*(mid-12)
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,40)
+ c.fillStyle='#0c1224b8';c.beginPath();c.roundRect(4,14.5,W-8,9,4.5);c.fill()
+ c.fillStyle='#ffffff2e';c.fillRect(mid-fov,14.5,fov*2,9)
+ c.fillStyle='#ffffffb0';for(let x of [mid-fov,mid+fov])c.fillRect(x-1,11.5,2,15)
+ c.fillStyle='#ffffff59';for(let x of [mid-(mid-12)/2,mid+(mid-12)/2])c.fillRect(x-.5,16.5,1,5)
+ let fwd=p.yaw+PI,shown=[]
+ for(let e of enemies){
+ if(e.hp<=0)continue
+ threatPos.copy(e.p);threatPos.y+=e.h*.5
+ let ahead=threatPos.clone().sub(cam.position).dot(facing)>0
+ threatPos.project(cam)
+ if(ahead&&abs(threatPos.x)<1&&abs(threatPos.y)<1)continue
+ let rel=Math.atan2(e.p.x-p.p.x,e.p.z-p.p.z)-fwd;rel=((rel+PI)%tau+tau)%tau-PI
+ let d=Math.hypot(e.p.x-p.p.x,e.p.z-p.p.z),near=unit(1-d/24),warn=e.cast&&e.cast.time<0||e.move&&e.move.t<0||e.skill&&e.skill.time<0
+ shown.push({x:mid-rel/PI*(mid-12),near,warn,s:7+8*near+(e.boss?4:0)+(warn?3:0),c:e.boss?'#ffbf44':e.elite?hex(e.eliteColor):'#ff4d5e'})
+ }
+ shown.sort((a,b)=>a.near-b.near)
+ for(let m of shown){
+ c.globalAlpha=.42+.58*m.near;c.fillStyle=m.c
+ c.beginPath();c.moveTo(m.x-m.s,19-m.s*.85);c.lineTo(m.x+m.s,19-m.s*.85);c.lineTo(m.x,19+m.s*.75);c.closePath();c.fill()
+ if(m.warn&&sim*7%2<1.3){c.globalAlpha=1;c.strokeStyle='white';c.lineWidth=2;c.stroke()}
+ }
+ c.globalAlpha=1
 }
 function select(i){
  if(!held[i]){hint('Locked · Purchase in the armory');return}
@@ -2301,7 +2356,7 @@ function wave(){
  if(boss)n=round(n*.54)
  if(run.practice)n=0
  for(let i=0;i<n;i++)run.queue.push(pool[i<pool.length?i:floor(rand()*pool.length)])
- run.reward=round(min(1e290,100*pow(2,(w-1)/5)*(major?3:boss?2:1)*(1+.06*sk(7))*(1+data.reb*.5)))
+ run.reward=round(min(1e290,100*pow(2,(w-1)/5)*(major?3:boss?2:1)*(1+.06*sk(7))*(1+data.reb*.5)));run.base=run.reward
  mood(.09+.81*(.5-.5*cos((w-1)*PI/10)))
  if(boss){
  let id=bosses[(w/5-1)%bosses.length];spawn(id,true);alertWave((major?'BOSS  /  ':'MINI-BOSS  /  ')+names[id].toUpperCase(),1.65);sound('boss')
@@ -2313,10 +2368,11 @@ function clearWave(){
  let bonus=run.w>data.cleared&&run.w>=70&&run.w<=100&&run.w%10===0?(run.w===100?2:1):0
  data.crystals+=bonus
  data.money+=run.reward;run.earn+=run.reward;run.cleared=run.w;data.best=max(data.best,run.w);data.cleared=max(data.cleared,run.w)
- run.delay=3;save();sound('clear');if(run.w%10===0)hint('Checkpoint '+run.w+' available'+(bonus?' · +'+bonus+' rebirth crystal'+(bonus>1?'s':''):' in the lobby'),3)
+ run.delay=3;run.hazards=[];save();sound('clear');if(run.w%10===0)hint('Checkpoint '+run.w+' available'+(bonus?' · +'+bonus+' rebirth crystal'+(bonus>1?'s':''):' in the lobby'),3)
 }
 const spawnSpots=[[0,-19],[19,0],[-19,0],[0,19]]
-function spawn(id,boss=false,near=null){
+let slotSeed=0
+function spawn(id,boss=false,near=null,plain=false){
  let a=actor(id),w=run.w,major=boss&&w%10===0,fly=a.userData.fly
  let options=spawnSpots.filter(([x,z])=>Math.hypot(x-player.p.x,z-player.p.z)>10)
  let [x,z]=w===1||boss?(options.includes(spawnSpots[0])?spawnSpots[0]:options[0]):options[floor(rand()*options.length)]
@@ -2330,7 +2386,20 @@ function spawn(id,boss=false,near=null){
  field.add(a);a.position.copy(p)
  let hp=round(42*difficulty(w)*(boss?(major?23:11):([1,.79,1.55,.91,1.04,.92,2.35,1.2,2.08,1.42][id]||[.82,.87,1.58,.91][id-32]||1.19)))
  enemies.push({id,a,p,sh,boss,major,fly,r:scales[id]*(id===3?.32:.245),h:scales[id],hp,max:hp,attack:0,t:rand()*7,recover:.51,shoot:2+rand()*2,ability:run.practice?1.77:id===22?2.7:3.65,flash:0,speed:(boss?2.21:[2.76,3.63,2.47,5.02,2.63,4.81,2.17,3.47,2.94,3.44][id]||[2.63,4.12,2.86,4.74][id-32]||2.58)*(1+min(1,w*.009)),size:a.scale.x})
+ let e=enemies[enemies.length-1]
+ e.role=boss?null:roles[id]||null;e.slot=(slotSeed+=2.39996);e.flank=rand()<.5?-1:1;e.strafe=rand()<.5?-1:1;e.flip=1+rand()*2;e.special=1.3+rand()*1.6
+ // Elites roll at random from wave 6, more often as the waves climb.
+ if(!boss&&!plain&&!run.practice&&w>=6&&rand()<min(.24,.03+w*.0045))makeElite(e)
  burst(p,0xb674ff,9,3)
+}
+function makeElite(e){
+ let [k,name,c]=eliteKinds[floor(rand()*eliteKinds.length)],big=k==='brute'
+ e.elite=k;e.eliteColor=c;e.hp=e.max=round(e.max*(big?3.2:1.7))
+ e.size*=big?1.32:1.14;e.r*=big?1.25:1.1;e.h*=big?1.32:1.14
+ if(k==='swift'){e.speed*=1.45;e.quick=.7}
+ if(big)e.power=1.5
+ let s=e.h/e.size;glow(e.a,0,s*.55,0,s*1.9,c,.42)
+ hint(name.toUpperCase()+' ELITE INCOMING',1.4)
 }
 
 
@@ -2464,13 +2533,14 @@ function actionStep(e,dt,dist,reach,range){
  let id=e.id
  if(!e.cast){
  if(e.boss&&e.ability<=0){startSkill(e);return true}
- let melee=dist<reach+.45&&e.recover<=0
+ let wide=e.role==='brute'
+ let melee=e.role!=='slam'&&dist<reach+.45+(wide?1.2:0)&&e.recover<=0
  if(!melee&&range&&e.shoot<=0&&dist<28){
  let from=e.p.clone();from.y+=e.h*.56
  let to=cam.position.clone().sub(from)
  if(wallHit(from,to.clone().normalize())<to.length()-.35)return false
  }else if(!melee)return false
- let wind=melee?(e.boss?.47:id===3?.21:id===6?.42:.295):e.boss?.53:.39
+ let wind=(melee?(e.boss?.47:id===3?.21:id===6?.42:wide?.56:.295):e.boss?.53:.39)*(e.quick||1)
  e.cast={melee,time:-wind,wind,end:melee?.31:.24}
  }
  let a=e.cast,prev=a.time,u=a.time+=dt
@@ -2479,14 +2549,16 @@ function actionStep(e,dt,dist,reach,range){
  if(a.melee){
  let h=player.p.y+1.14-e.p.y
  e.recover=e.boss?1.27:1.05
- if(dist<reach+.62&&h>-.82&&h<e.h+1.03)hurt((e.boss?23:id===3?6:9)+run.w*(e.boss?.74:.43))
+ let wide=e.role==='brute'
+ if(dist<reach+.62+(wide?1.3:0)&&h>-.82&&h<e.h+1.03)hurt(((e.boss?23:id===3?6:9)+run.w*(e.boss?.74:.43))*(wide?1.5:1)*(e.power||1))
  if(dist<5)sound('swipe')
  }else{
- let n=e.major?2:e.boss?1:0
+ let n=e.major?2:e.boss?1:id===7?1:0
  if(id===15){e.sequence=3;e.next=0;volley(e,0)}
- else for(let j=-n;j<=n;j++)bolt(e,j*(id===13?.24:.177),energy(e))
+ else if(e.role==='mortar')lob(e)
+ else for(let j=-n;j<=n;j++)bolt(e,j*(id===13?.24:.177),energy(e),null,e.role==='gunner')
  if(id===13){e.sequence=1;e.next=.38}
- e.shoot=e.boss?2.46:3.17+rand()
+ e.shoot=e.boss?2.46:ranged.has(e.role)?2.4+rand()*.8:3.17+rand()
  if(dist<19&&id!==15)sound('spit')
  }}
  if(u>a.end)e.cast=null
@@ -2649,6 +2721,16 @@ function animateEnemy(e,dt,move){
  chain.rotation.x=-.81*l.rotation.x+.48*sin(cycle*6)+.3*step
  chain.rotation.z=-.66*l.rotation.z
  }
+ let mv=e.move
+ if(mv){
+ let k=mv.t<0?ease(1+mv.t/mv.wind):0,s=e.size
+ if(mv.t<0){g.scale.set(s*(1+.1*k),s*(1-.22*k),s*(1+.1*k));b.rotation.x+=.3*k;if(mv.kind==='dive')g.position.y+=.15*sin(sim*40)*k}
+ else if(mv.kind==='charge'&&mv.stop==null)b.rotation.x+=.38
+ else if(mv.kind==='charge')b.rotation.x-=.3*unit(1-(mv.t-mv.stop)*2)
+ else if(mv.kind==='dive')g.rotation.x+=1.05
+ else if(mv.kind==='pounce'&&mv.t<mv.air)b.rotation.x-=.4*sin(PI*unit(mv.t/mv.air))
+ else if(mv.kind==='slam')g.scale.y=s*(1-.18*unit(1-mv.t*3))
+ }
  if(e.birth>0){
  e.birth-=dt;let k=unit(e.birth/.45)
  g.position.y-=k*e.h*.8;g.rotation.x+=k*.64
@@ -2809,6 +2891,30 @@ function drawEffects(){
  blockFx(p.x+sin(ang)*r,p.y+e.h*(.83-.55*f),p.z+cos(ang)*r,.16,d,d,j>3?c:white,ang,.41)
  }}
  }
+ for(let e of enemies){
+ let m=e.move,p=e.p
+ if(e.elite&&e.hp>0)bandFx(V(p.x,ground(p.x,p.z),p.z),e.r+.45,.05,.1,.06,e.eliteColor,26,3,sim*2)
+ if(!m)continue
+ let c=e.elite?e.eliteColor:0xff5a3a
+ if(m.kind==='charge'&&m.t<0){
+ let k=unit(1+m.t/m.wind),a=Math.atan2(m.dx,m.dz)
+ for(let i=1;i<=26;i++){
+ let d=i*.6,x=p.x+m.dx*d,z=p.z+m.dz*d
+ if(abs(x)>21||abs(z)>21||ground(x,z,.1)>p.y+.6)break
+ blockFx(x,ground(x,z)+.06,z,(.3+.5*k)*(i%2?1:.6),.05,.42,i%3?c:white,a)
+ }}
+ if(m.kind==='dive'){
+ if(m.t<0)for(let i=0;i<10;i++){let b=sim*6+i*tau/10,r=e.r+.5;blockFx(p.x+sin(b)*r,p.y+.4,p.z+cos(b)*r,.14,.14,.14,i%2?0xffb13b:white,b,b)}
+ else sigil(floorPoint(m.to.x,m.to.z),2.1,unit(m.t/.6),0xffb13b)
+ }}
+ for(let z of run.hazards){
+ if(z.life<=0)continue
+ let k=1-unit(z.t/z.life)
+ sigil(z.p,z.r,k,z.c)
+ if(z.shell){
+ let x=mix(z.shell.x,z.p.x,k),y=mix(z.shell.y,z.p.y,k)+sin(PI*k)*4.2,Z=mix(z.shell.z,z.p.z,k)
+ blockFx(x,y,Z,.38,.38,.38,z.c,sim*6,sim*4);blockFx(x,y,Z,.22,.22,.22,white,sim*6,sim*4)
+ }}
  for(let o of bullets){
  for(let i=1;i<=5;i++){
  let k=i*.019,d=.26-i*.038
@@ -3168,10 +3274,12 @@ function wallHit(origin,dir){
  return d
 }
 function injure(e,amount,point,crit){
- if(e.hp<=0)return
+ if(e.hp<=0||e.shield>sim)return
+ if(e.role==='guard'&&!crit){amount*=.4;burst(point,0xd9e1f2,2,2.4)}
  e.hp-=amount;e.flash=.155;e.side=point.x>e.p.x?1:-1;marker=.15;$('marker').style.color=crit?'#ffd040':'white'
  if(e.hp>0){burst(point,crit?gold:0xff9071,3);return}
  $('marker').style.color='#ff504e';if(!run.practice)data.kills++;run.kills++
+ if(e.elite)eliteDeath(e)
  if(perk(4))player.hp=min(player.max,player.hp+2)
  burst(point,e.boss?gold:0x9746b3,e.boss?52:14,e.boss?9:5)
  if(e.boss||rand()<.115)drop(e.p)
@@ -3182,6 +3290,17 @@ function injure(e,amount,point,crit){
  bits.push({m,life:e.boss?.78:.43,v:V((rand()-.5)*7,2+rand()*3,(rand()-.5)*7)})
  }
  field.remove(e.a,e.sh)
+}
+function eliteDeath(e){
+ if(!run.practice){let bonus=round(run.base*.12);run.reward+=bonus;hint('ELITE DOWN &nbsp; +'+compact(bonus)+' COINS',1.2)}
+ let p=floorPoint(e.p.x,e.p.z)
+ if(e.elite==='volatile')addHazard(p,2.7,.8,16+run.w*.55,e.eliteColor,{big:true})
+ if(e.elite==='splitter')for(let k of sides){
+ spawn(e.id,false,p,true)
+ let m=enemies[enemies.length-1]
+ m.p.set(clamp(p.x+k*.9,-20,20),e.p.y,p.z);m.hp=m.max=round(e.max/1.7*.35);m.size*=.72;m.r*=.72;m.h*=.72
+ m.shield=sim+.35;m.birth=.3;m.recover=.6;m.special=1.5
+ }
 }
 const bossRay=new T.Raycaster(),bossHits=[]
 function surfaceHit(e,o,d,limit){
@@ -3280,15 +3399,110 @@ function drop(pos){
  let g=heartTemplate.clone();field.add(g)
  g.position.copy(p);loot.push({p,g,time:24})
 }
-function bolt(e,a,c,source){
+function bolt(e,a,c,source,lead=false){
  let p=e.p.clone()
  if(source)source.localToWorld(p.set(0,0,4))
  else if(e.a.parts)e.a.head.localToWorld(p.set(0,0,e.id===19?2:4))
  else p.y+=e.h*.56
- let d=cam.position.clone().sub(p).normalize().applyAxisAngle(V(0,1,0),a)
+ // Gunners aim where you are going, with a little error so a sudden turn still slips past.
+ let speed=(e.boss?9:7.4)+min(6,run.w*.071),aim=cam.position.clone()
+ if(lead){let k=aim.distanceTo(p)/speed*(.65+rand()*.4);aim.x+=player.vel.x*k;aim.z+=player.vel.z*k}
+ let d=aim.sub(p).normalize().applyAxisAngle(V(0,1,0),a)
  let m=voxel(field,p,e.boss?.36:.26,c);glow(m,0,0,0,4,c)
- bullets.push({c,p:m.position,v:d.multiplyScalar((e.boss?9:7.4)+min(6,run.w*.071)),m,t:6,dmg:(e.boss?17:8)+run.w*.38})
+ bullets.push({c,p:m.position,v:d.multiplyScalar(speed),m,t:6,dmg:((e.boss?17:8)+run.w*.38)*(e.power||1)})
 }
+function lob(e){
+ let t=player.p,v=player.vel,flight=1.15,from=e.p.clone()
+ from.y+=e.h*.7
+ let to=floorPoint(t.x+v.x*flight*.75,t.z+v.z*flight*.75)
+ addHazard(to,1.75,flight,(9+run.w*.45)*(e.power||1),energy(e),{shell:from})
+ sound('spit')
+}
+function addHazard(p,r,t,dmg,c,o={}){let z={p,r,t,life:t,dmg,c,...o};run.hazards.push(z);return z}
+// Telegraphed ground blasts: pounce landings, slams, spore shells and volatile elites.
+function hazardStep(dt){
+ run.hazards=run.hazards.filter(z=>{
+ if(z.owner&&z.owner.hp<=0)return false
+ if((z.t-=dt)>0)return true
+ let d=Math.hypot(player.p.x-z.p.x,player.p.z-z.p.z)
+ if(d<z.r&&player.p.y<z.p.y+1.35)hurt(z.dmg)
+ burst(z.p,z.c,z.big?28:14,z.big?8:5);burst(z.p,white,6,4);powerWave(z.p,z.r,z.c)
+ sound(z.big?'boom':'thump');if(z.big)shake=max(shake,.035*max(.2,1-d/12))
+ return false
+ })
+}
+function clearLine(p,dx,dz,d){for(let k=.4;k<d;k+=.5)if(ground(p.x+dx*k,p.z+dz*k,.3)>3)return false;return true}
+// Where a walker heads. Flankers swing behind your shoulder; pack roles take a slot around you so they close in from every side.
+function goalOf(e,dist){
+ let t=player.p,a
+ if(e.boss||dist<3.4)return t
+ if(e.role==='flank')a=player.yaw+PI+e.flank*(1.95+.35*sin(e.t*.8))
+ else if(surround.has(e.role))a=e.slot
+ else return t
+ let r=min(dist*.72,e.role==='flank'?6:3.6)
+ return {x:clamp(t.x+sin(a)*r,-20,20),z:clamp(t.z+cos(a)*r,-20,20)}
+}
+function roleMove(e,dist,dx,dz){
+ if(e.boss||e.move||e.cast||e.special>0||e.birth>0||e.frozen>sim||!e.role)return false
+ let r=e.role,p=e.p,t=player.p,q=e.quick||1,v=player.vel,power=e.power||1
+ if(r==='pounce'&&dist>2.4&&dist<9&&clearLine(p,dx,dz,dist)){
+ let wind=.5*q,air=.55,to=floorPoint(t.x+v.x*(wind+air)*.7,t.z+v.z*(wind+air)*.7)
+ if(to.y>3)return false
+ e.move={kind:'pounce',t:-wind,wind,air,from:p.clone(),to}
+ addHazard(to,1.5,wind+air,(12+run.w*.5)*power,0xffa133,{owner:e})
+ }else if(r==='charge'&&dist>4.5&&dist<15&&clearLine(p,dx,dz,dist)){
+ e.move={kind:'charge',t:-.62*q,wind:.62*q,dx,dz,ran:0}
+ }else if(r==='dive'&&dist<9){
+ e.move={kind:'dive',t:-.55*q,wind:.55*q,to:t.clone()}
+ }else if(r==='slam'&&dist<e.r+2.2&&e.recover<=0){
+ let wind=.68*q
+ e.move={kind:'slam',t:-wind,wind}
+ addHazard(floorPoint(p.x+dx*1.1,p.z+dz*1.1),2.4,wind,(14+run.w*.55)*power,0x72e6ff,{owner:e,big:true})
+ }else return false
+ return true
+}
+function moveStep(e,dt){
+ let m=e.move,p=e.p,t=player.p,before=m.t,u=m.t+=dt
+ let toward=()=>{let x=t.x-p.x,z=t.z-p.z,l=Math.hypot(x,z)||1;return [x/l,z/l]}
+ if(m.kind==='pounce'){
+ if(u<0)e.angle=Math.atan2(t.x-p.x,t.z-p.z)
+ else{
+ let f=unit(u/m.air);e.angle=Math.atan2(m.to.x-m.from.x,m.to.z-m.from.z)
+ p.lerpVectors(m.from,m.to,f);p.y+=sin(PI*f)*2.3
+ if(before<0){e.attack=1;sound('dash')}
+ }
+ if(u>=m.air+.45)return endMove(e,2.6+rand())
+ }else if(m.kind==='charge'){
+ if(u<-.15)[m.dx,m.dz]=toward()
+ e.angle=Math.atan2(m.dx,m.dz)
+ if(u>=0&&m.stop==null){
+ let s=17*dt,nx=p.x+m.dx*s,nz=p.z+m.dz*s
+ if(ground(nx,nz,.2)>p.y+.6||abs(nx)>20.9||abs(nz)>20.9||m.ran>16){
+ m.stop=u;burst(p,0xc9a98e,10,4);if(m.ran<16){sound('thump');shake=max(shake,.02)}
+ }else{p.x=nx;p.z=nz;p.y=ground(nx,nz);m.ran+=s;if(rand()<.4)burst(p,0xc9a98e,1,2)}
+ if(!m.hit&&Math.hypot(t.x-p.x,t.z-p.z)<e.r+.9&&abs(t.y-p.y)<2){m.hit=true;e.attack=1;hurt((15+run.w*.6)*(e.power||1))}
+ }
+ if(m.stop!=null&&u>m.stop+(m.ran<16?1:.45))return endMove(e,3.2+rand()*1.2)
+ }else if(m.kind==='dive'){
+ if(u<0){
+ p.y+=dt*1.4;e.angle=Math.atan2(t.x-p.x,t.z-p.z)
+ m.to.copy(t);m.to.x+=player.vel.x*.25;m.to.z+=player.vel.z*.25
+ }else{
+ let d=m.to.clone().sub(p),l=d.length()
+ e.angle=Math.atan2(d.x,d.z)
+ if(l<.7||u>1.4||p.y<=ground(p.x,p.z)+.2||Math.hypot(t.x-p.x,t.z-p.z)<1.2&&abs(t.y+.8-p.y)<1.6){
+ addHazard(floorPoint(p.x,p.z),2.1,0,(13+run.w*.5)*(e.power||1),0xffb13b,{big:true})
+ e.hp=0;field.remove(e.a,e.sh);return
+ }
+ p.addScaledVector(d.divideScalar(l),min(l,15*dt))
+ }
+ }else if(m.kind==='slam'){
+ if(u<0)e.angle=Math.atan2(t.x-p.x,t.z-p.z)
+ if(before<0&&u>=0)e.attack=1
+ if(u>.6)return endMove(e,1.2)
+ }
+}
+function endMove(e,cool){e.move=null;e.special=cool;e.recover=max(e.recover,.3)}
 const navH=new Float32Array(45*45),costs=new Int16Array(45*45),routes=new Int16Array(45*45)
 for(let i=0;i<navH.length;i++)navH[i]=ground(i%45-22,floor(i/45)-22,.28)
 let lastCell=-1
@@ -3309,13 +3523,27 @@ function pathsToPlayer(){
 function monsterStep(e,dt){
  let p=e.p,t=player.p,x=t.x-p.x,z=t.z-p.z,dist=Math.hypot(x,z)||.001
  let dx=x/dist,dz=z/dist,r=e.r,reach=.94+r
- e.t+=dt;e.attack=max(0,e.attack-dt*2.54);e.recover-=dt;e.shoot-=dt;e.ability-=dt;e.flash=max(0,e.flash-dt)
+ e.t+=dt;e.attack=max(0,e.attack-dt*2.54);e.recover-=dt;e.shoot-=dt;e.ability-=dt;e.flash=max(0,e.flash-dt);e.special-=dt
+ if(e.elite==='frenzy'&&!e.enraged&&e.hp<e.max*.5){e.enraged=true;e.speed*=1.6;e.quick=.6;burst(p,e.eliteColor,16,5);sound('wail')}
+ if(e.move){moveStep(e,dt);if(e.hp>0)animateEnemy(e,dt,e.move?.kind==='charge'&&e.move.t>=0);return}
+ if(!e.skill&&!e.cast&&roleMove(e,dist,dx,dz)){animateEnemy(e,dt,false);return}
  let range=e.boss&&e.id!==22||[1,4,7,32].includes(e.id)
  let busy=actionStep(e,dt,dist,reach,range)
  e.angle=Math.atan2(x,z)
  if(e.skill){animateEnemy(e,dt,false);return}
- let move=!busy&&dist>reach*.88&&(!range||dist>(e.boss?5.4:7)||e.shoot<0)
- if(move&&!e.fly){
+ let ranger=ranged.has(e.role)
+ let move=!busy&&dist>reach*.88&&(!range||ranger||dist>(e.boss?5.4:7)||e.shoot<0)
+ if(move&&!ranger){
+ let g=goalOf(e,dist)
+ if(g!==t){let gx=g.x-p.x,gz=g.z-p.z,gl=Math.hypot(gx,gz);if(gl>.4){dx=gx/gl;dz=gz/gl}}
+ }
+ if(move&&ranger){
+ // Shooters hold a firing distance and strafe instead of walking into your face.
+ let want=e.role==='mortar'?11:8.5,rad=e.shoot<0?1:clamp((dist-want)/2.5,-1,1)
+ if((e.flip-=dt)<0){e.flip=1.2+rand()*2;e.strafe=-e.strafe}
+ let mx=dx*rad+dz*e.strafe*.85,mz=dz*rad-dx*e.strafe*.85,ml=Math.hypot(mx,mz)||1
+ dx=mx/ml;dz=mz/ml
+ }else if(move&&!e.fly){
  let hit=false
  for(let k=.4;k<min(13,dist);k+=.62)if(ground(p.x+dx*k,p.z+dz*k,.26)>3){hit=true;break}
  if(hit){
@@ -3326,7 +3554,7 @@ function monsterStep(e,dt){
  }
  dx=dir%45-22-p.x;dz=floor(dir/45)-22-p.z;let mag=Math.hypot(dx,dz)||1;dx/=mag;dz/=mag
  }}
- let stride=move?e.speed*dt*(e.chilled>sim?.55:1):0
+ let stride=move?e.speed*dt*(e.chilled>sim?.55:1)*(ranger?.8:1)*(e.role==='hunter'&&dist>7?1.75:1)*(e.role==='flank'&&dist>=3.4?1.3:1):0
  let vx=dx*stride,vz=dz*stride
  if(e.id===35&&move){let bank=sin(e.t*4)*dt*4;vx+=dz*bank;vz-=dx*bank}
  if(e.id===33&&move){let sprint=sin(e.t*4)>.52?1.8:.69;vx*=sprint;vz*=sprint}
@@ -3370,6 +3598,7 @@ function simulate(dt){
  }
  }
  for(let e of enemies){monsterStep(e,dt);if(screen!=='play')return}
+ hazardStep(dt);if(screen!=='play')return
  bullets=bullets.filter(o=>{
  o.p.addScaledVector(o.v,dt);o.m.rotation.x+=dt*5;o.m.rotation.z+=dt*3
  let hit=o.p.distanceTo(cam.position)<.74||o.p.distanceTo(player.p.clone().add(V(0,.73,0)))<.71

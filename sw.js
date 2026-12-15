@@ -1,5 +1,5 @@
 const prefix='blockfall-'+self.registration.scope+'-'
-const version=prefix+'58bb22eac3006a7a'
+const version=prefix+'ea1907f22f5d210b'
 const assets=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
