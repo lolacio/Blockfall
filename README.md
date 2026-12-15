@@ -6,6 +6,21 @@
 
 Survive 100 designed waves, then keep going in endless mode. Fight a mini-boss every five waves and a major boss every ten. The Armory has 25 weapons to unlock and upgrade. Try any of the 20 bosses in the Monster Gallery with loaner gear.
 
+## Late-wave monsters
+
+Eight new horde monsters join the rotation and keep appearing beyond wave 100. The Monster Gallery shows their animations, debut waves and counterplay.
+
+| First wave | Monster | How to dodge |
+| --- | --- | --- |
+| 26 | Springjaw | Change direction between its two leaps. |
+| 34 | Bonewheel | Stay clear of the return roll. |
+| 43 | Veil Ripper | Leave the violet circle when it appears beside you. |
+| 52 | Thunderhoof | Jump the blue shockwave. |
+| 64 | Hookmaw | Step sideways out of the tether or dash out of its bite. |
+| 74 | Rotbloom | Leave the acid pools or kill the caster. |
+| 84 | Storm Idol | Move diagonally, then dodge the rotated lightning strike. |
+| 94 | Blood Choir | Interrupt its chant by killing it or dodge the two volleys. |
+
 ## Rebirths and faster runs
 
 In Settings on iPad, Controls on desktop, or the pause menu, set **Wave cooldown** to **Off** to start the next wave immediately. The default is three seconds.
