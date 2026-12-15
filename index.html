@@ -2448,12 +2448,14 @@ function trialMenu(){
 }
 function difficulty(w){return pow(1.074,min(w-1,300))*pow(1.02,max(0,w-301))}
 function arenaName(){return inDeep(run.w)?'Drowned Court':'Ember Court'}
+function hordeSize(w,skip=false){
+ let full=min(98,5+floor(w*.68)+(w>50?floor((w-50)*.21):0))
+ return skip?Math.ceil(full*1.25):w%5===0?round(full*.54):full
+}
 function wave(){
  let w=++run.w,boss=w%5===0,major=w%10===0,pool=plans[w-1]||[...plans[50+(w*17+floor(w/100)*7)%50],...plans[60+(w*23)%40]]
  run.queue=[];run.since=0;run.spawn=.23;run.delay=0
- let n=min(98,5+floor(w*.68)+(w>50?floor((w-50)*.21):0))
- if(boss)n=round(n*.54)
- if(run.practice||run.skip)n=0
+ let n=run.practice?0:hordeSize(w,run.skip)
  for(let i=0;i<n;i++)run.queue.push(pool[i<pool.length?i:floor(rand()*pool.length)])
  mixHorde(w,run.queue)
  planTactics(w);run.blocked=null
@@ -2464,6 +2466,11 @@ function wave(){
  if(boss){
  let id=bosses[(w/5-1)%bosses.length];spawn(id,true);alertWave((major?'BOSS  /  ':'MINI-BOSS  /  ')+names[id].toUpperCase(),1.65);sound('boss')
  if(horrors[id])haunt(id)
+ if(run.skip){
+ // Send the first group with the boss. Stream the rest under the usual live enemy limit.
+ let opening=min(8,4+floor(w/20),run.queue.length)
+ for(let i=0;i<opening;i++)spawn(run.queue.shift())
+ }
  }else alertWave((w===61?'DROWNED COURT  /  ':'')+'WAVE '+w,1.27)
  setCourt(w)
 }
@@ -4667,7 +4674,7 @@ function rebirthPanel(){
  <div class="rebSteps">${[50,60,70,80,90,100].map((w,i)=>`<div class="${w<=cleared?'earned':''}"><small>${w}</small><h3>+${i+1}</h3></div>`).join('')}</div>
  <p><b class="vital">Player Upgrades carry over.</b> Weapon upgrades reset. Each rebirth grants 1 crystal, +50% base damage and earnings, and +25% base health.</p>
  <p>First clears each life also give 1 crystal at 70, 80 and 90, and 2 at 100.</p>
- <p>After your first rebirth, skip to the next boss with ⅛ health and damage for that fight.</p>
+ <p>After rebirth, Skip to Boss pits you against the boss and a larger horde with ⅛ health and damage.</p>
  ${button(gain?'Rebirth × '+gain:'Rebirth','confirmRebirth()',gain?'primary':'',!gain)}</div>`
 }
 function cooldownButton(){
@@ -4710,12 +4717,12 @@ function skipHUD(){
  if(!btn)return
  let target=nextBossWave()
  btn.hidden=!target;note.hidden=!run.skip
- if(target)html('skipBoss',`<span>${tablet?'':'<kbd>B</kbd> '}Skip to boss &nbsp; › &nbsp; ${target}</span><small>⅛ HP &amp; damage</small>`)
+ if(target)html('skipBoss',`<span>${tablet?'':'<kbd>B</kbd> '}Skip to boss &nbsp; › &nbsp; ${target}</span><small>+${hordeSize(target,true)} foes · ⅛ HP &amp; damage</small>`)
 }
 function skipPause(){
  let target=nextBossWave()
- if(run.skip)return '<small class="amber">Boss skip · ⅛ HP and damage until victory</small>'
- return target?button('Skip to boss '+target+' &nbsp; · &nbsp; ⅛ HP &amp; damage','skipBoss()','skipPause'):''
+ if(run.skip)return '<small class="amber">Clear the boss and horde to restore HP and damage</small>'
+ return target?button('Skip to boss '+target+' · +'+hordeSize(target,true)+' foes · ⅛ HP &amp; damage','skipBoss()','skipPause'):''
 }
 
 // Hordes introduced beyond the first two major bosses.
@@ -5211,7 +5218,7 @@ function lateFx(e,m){
 // Schedule only ordinary ground attackers. A ward names an equipped class, including reserve gear.
 const wardColors=[0,0xbaff52,0xffaf52,0xff82cc,0x54ffeb]
 function planTactics(w){
- run.splitAt=w>=8&&!run.practice&&!run.skip?2.3+rand()*1.8:Infinity
+ run.splitAt=w>=8&&!run.practice?2.3+rand()*1.8:Infinity
  run.wards=new Map()
  if(w<71||w%5===0||run.practice||run.skip||w!==71&&rand()>min(.84,.46+(w-71)*.011))return
  let types=[...new Set(held.filter(h=>h&&h.type>0).map(h=>h.type))]
@@ -5684,14 +5691,10 @@ function simulate(dt){
  run.delay-=dt;if(data.instantWaves||run.delay<=0)wave()
  }else{
  if(run.queue.length&&enemies.length<26&&(run.spawn-=dt)<=0){
- spawn(run.queue.shift());run.spawn=max(.24,.84-run.w*.012)
+ spawn(run.queue.shift());run.spawn=run.skip?(enemies.length<8?.1:.18):max(.24,.84-run.w*.012)
  }
- if(!run.queue.length&&(!enemies.length||(run.practice||run.skip)&&!enemies.some(e=>e.boss))){
+ if(!run.queue.length&&(!enemies.length||run.practice&&!enemies.some(e=>e.boss))){
  if(run.practice){endTrial(true);return}
- if(run.skip){
- for(let e of enemies)field.remove(e.a,e.sh)
- enemies=[]
- }
  clearWave()
  for(let b of bullets)field.remove(b.m);bullets=[]
  }
