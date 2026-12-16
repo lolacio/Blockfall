@@ -2395,14 +2395,19 @@ function trialMenu(){
 }
 function difficulty(w){return pow(1.074,min(w-1,300))*pow(1.02,max(0,w-301))}
 function arenaName(){return inDeep(run.w)?'Drowned Court':'Ember Court'}
+// Late waves stop adding enemies at hordeCap. Each enemy gets the missing ones' health instead.
+const hordeCap=40
+function hordeFull(w){return min(98,5+floor(w*.68)+(w>50?floor((w-50)*.21):0))}
 function hordeSize(w){
- let full=min(98,5+floor(w*.68)+(w>50?floor((w-50)*.21):0))
+ let full=min(hordeCap,hordeFull(w))
  return w%5===0?round(full*.54):full
 }
+function hordeHealth(w){return hordeFull(w)/min(hordeCap,hordeFull(w))}
 function wave(){
  let w=++run.w,boss=w%5===0,major=w%10===0,pool=plans[w-1]||[...plans[50+(w*17+floor(w/100)*7)%50],...plans[60+(w*23)%40]]
  run.queue=[];run.since=0;run.spawn=.23;run.delay=0
  let n=run.practice?0:hordeSize(w)
+ run.hpScale=run.practice?1:hordeHealth(w)
  for(let i=0;i<n;i++)run.queue.push(pool[i<pool.length?i:floor(rand()*pool.length)])
  mixHorde(w,run.queue)
  run.splitAt=w>=8&&!run.practice?2.3+rand()*1.8:Infinity
@@ -2435,7 +2440,7 @@ function spawn(id,boss=false,near=null,plain=false){
  let p=V(x,ground(x,z)+(+fly)*1.55,z),sh=group(field,x,0,z)
  blob(sh,scales[id]*1.27)
  field.add(a);a.position.copy(p)
- let hp=round(42*difficulty(w)*(boss?(major?23:11):([1,.79,1.55,.91,1.04,.92,2.35,1.2,2.08,1.42][id]||[.82,.87,1.58,.91][id-32]||lateHorde[id-36]?.[6]||1.19)))
+ let hp=round(42*difficulty(w)*(boss||near?1:run.hpScale||1)*(boss?(major?23:11):([1,.79,1.55,.91,1.04,.92,2.35,1.2,2.08,1.42][id]||[.82,.87,1.58,.91][id-32]||lateHorde[id-36]?.[6]||1.19)))
  enemies.push({id,a,p,sh,boss,major,fly,r:scales[id]*(id===3?.32:.245),h:scales[id],hp,max:hp,attack:0,t:rand()*7,recover:.51,shoot:2+rand()*2,ability:run.practice?1.77:id===22?2.7:3.65,flash:0,speed:(boss?2.21:[2.76,3.63,2.47,5.02,2.63,4.81,2.17,3.47,2.94,3.44][id]||[2.63,4.12,2.86,4.74][id-32]||lateHorde[id-36]?.[7]||2.58)*(1+min(1,w*.009)),size:a.scale.x})
  let e=enemies[enemies.length-1]
  e.role=boss?null:roles[id]||null;e.slot=(slotSeed+=2.39996);e.flank=rand()<.5?-1:1;e.strafe=rand()<.5?-1:1;e.flip=1+rand()*2;e.special=id>=36?.71+rand()*.71:1.3+rand()*1.6
