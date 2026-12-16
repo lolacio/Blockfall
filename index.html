@@ -15,9 +15,8 @@ button.active{background:#294959;border-color:var(--ice);color:var(--ice)}
 button.primary{background:#ffcf39;color:#281933;border:2px solid #fff081;box-shadow:0 5px 0 #b45a1d,0 8px 0 #100e23,inset 0 -5px #f9ab29;font:800 28px Bar;letter-spacing:.6px}
 button.primary:hover{background:#ffe77b;border-color:white}
 b,h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bar;text-transform:uppercase;letter-spacing:.5px;line-height:1}h1{font-size:54px}h2{font-size:37px}h3{font-size:25px}p{color:#b5c4dc;line-height:1.28}small,.cap{font:700 16px Tech;text-transform:uppercase;letter-spacing:2px;color:#abbbd9}
-.coin,.crys{color:var(--gold);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.coin{color:var(--gold);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .coin:before{content:'';background:#ed9317;border:3px solid #ffe465;box-shadow:0 0 0 2px #a95816,inset 3px 0 #ffc83a;display:inline-block;width:.59em;height:.59em;border-radius:32%}
-.crys{color:#d79bff}.crys:before{content:'';background:#974def;border:3px solid #edb8ff;display:inline-block;width:.47em;height:.47em;transform:rotate(45deg)}
 #ui,#hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #ui>*{pointer-events:auto}
 .frame{width:1340px;height:790px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s))}
@@ -32,6 +31,7 @@ b,h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bar;text-transform:uppercase;letter-s
 .start span{font:700 20px Tech;letter-spacing:1px}
 .gallery,.practiceLink{width:100%}.practiceLink{margin-top:14px;display:flex;justify-content:space-between;background:#10283bea;border-color:#2f7181;font-size:18px}
 .tile{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:19px 0}
+.tile button:last-child:nth-child(odd){grid-column:span 2}
 .tile button{font:800 23px Bar;display:flex;gap:13px;align-items:center;padding:16px 14px;letter-spacing:.68px}
 svg{height:1.13em;width:1.13em;vertical-align:middle;fill:currentColor;display:inline-block;flex-shrink:0}
 .floor{position:absolute;bottom:34px;left:62px;right:46px;display:flex;justify-content:space-between;align-items:center;color:#eaf2ff;font-size:19px}
@@ -84,7 +84,7 @@ svg{height:1.13em;width:1.13em;vertical-align:middle;fill:currentColor;display:i
 .inventory button{display:flex;gap:15px;align-items:center;text-align:left;font-size:20px;padding:7px 14px 7px 9px;line-height:1.38}
 .inventory img{width:106px;filter:drop-shadow(0 5px 2px #0a1128b0)}
 .inventory svg{margin-left:auto;color:#879abf;width:17px}
-.inventory .coin,.inventory .crys{font-size:17px}
+.inventory .coin{font-size:17px}
 .inventory small{font-size:15px}
 .arsenal .box{padding:20px 21px;min-height:0}
 .inspect{gap:12px}
@@ -196,20 +196,6 @@ body #hud .divine #boss{top:47px;width:534px;border:1px solid #e3a75688;backgrou
 .sunCap{padding:9px 17px;background:#1e1329d9;border:1px solid #ffdb9680;border-radius:5px}
 #hud .sunTell{font-size:21px;background:#190f26f5;letter-spacing:.6px;line-height:1.25}
 .sunTell .cover{color:#59ffef}.sunTell .exposed{color:#ff7799}
-.rebPanel{width:401px;gap:13px}
-.rebPanel p{font-size:18px}
-.rebPanel button{margin-top:auto}
-.rebPanel .bar{margin:0 0 6px}
-.rebSteps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.rebSteps div{background:#0f1529;border-radius:4px;border:1px solid #475278;padding:7px 0;text-align:center;color:#abbcda}
-.rebSteps .earned{border-color:#c895ff;color:#f4d6ff;background:#42295c}
-.rebSteps .earned small{color:#fff}
-#skipBoss,#skipStats{position:absolute;left:34px;top:118px;width:247px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:2px solid #d69846;background:#18132ce8;color:#ffda81;padding:10px 4px;border-radius:6px;pointer-events:auto;font:22px Bar;letter-spacing:.6px}
-#skipBoss small{font:17px Tech;letter-spacing:1.1px;color:#ffe7c4}
-#skipStats{pointer-events:none;text-transform:uppercase;border-color:#ff7763;color:#ff997c;font-size:20px}
-#skipBoss kbd{font-size:16px;margin-right:5px;color:#fff}
-.tablet #skipBoss{min-height:calc(46px / var(--s))}
-.skipPause{border-color:#ffc350;color:#ffda81;background:#332038}
 .pauseMenu{gap:13px;padding:24px 32px}
 .controlsMenu{gap:14px}
 .padOptions .row button{font-size:18px}
@@ -1592,7 +1578,7 @@ const guns=[
 ['Supernova',0,200000000,965,.197,24,1.2,0xfad165,'!#79ffff'],
 ['Tempest',1,1000000000,352,.062,72,1.52,0x4c53d4,teal],
 ['Oblivion',3,10000000000,8950,.82,8,1.88,0x27203a,'!#ff47b5'],
-['Seraph',2,-1,645,.49,12,1.57,0xffdc87,'!#ffffff'],
+['Seraph',2,175000000,645,.49,12,1.57,0xffdc87,'!#ffffff'],
 ['Skipjack',0,3750,53,.27,12,1.12,0xff7635,'!#fff5a4'],
 ['Starfall',0,6000000,332,.22,20,1.29,0x4765f2,'!#ffc2fa'],
 ['Volt Loop',1,34000,26,.076,40,1.54,0xd3ec38,'!#89ffea'],
@@ -1961,12 +1947,11 @@ lock:'M6 10V6h2V3h8v3h2v4h3v12H3V10zm3 0h6V6H9zm2 4v5h2v-5z',
 arm:'M2 4h19v3h2v3H12v3H9v7H3v-6h2v-4H2zm9 7v3h4v-3h2v5H9v-5z',
 up:'M2 12V7l10-6 10 6v5L12 6zm0 10v-5l10-6 10 6v5L12 16z',
 flag:'M4 2h3v1h14v12H7v7H4zm4 3v4h4v4h4V9h3V5h-3v4h-4V5z',
-reb:'M12 0l4 7 7 5-7 4-4 8-4-8-7-4 7-5zm0 7-5 5 5 5 5-5z',
 skull:'M5 2h14v3h3v11h-5v5h-3v-3h-1v3h-2v-3h-1v3H7v-5H2V5h3zm0 6v5h5V8zm9 0v5h5V8z',
 heart:'M2 5h3V3h5v3h4V3h5v2h3v9h-3v3h-3v3h-3v2h-2v-2H8v-3H5v-3H2z',
 play:'M4 2l17 10L4 22z',star:'M5 2h14v3h4v9h-4v2h-5v3h5v3H5v-3h5v-3H5v-2H1V5h4zm0 6H3v4h2zm14 0v4h2V8z'}
 const icon=(k,c='')=>`<svg viewBox="0 0 24 24" style="color:${c}"><path fill-rule="evenodd" d="${paths[k]}"/></svg>`
-const fresh=()=>({money:0,best:0,cleared:0,kills:0,reb:0,instantWaves:false,seals:[],crystals:0,perks:[],unlocked:[0],load:[0,-1,-1,-1,-1],levels:guns.map(()=>Array(6).fill(0)),skills:Array(9).fill(0),gates:[0],start:0,muted:false,sens:1,extra:-1})
+const fresh=()=>({money:0,best:0,cleared:0,kills:0,instantWaves:false,seals:[],unlocked:[0],load:[0,-1,-1,-1,-1],levels:guns.map(()=>Array(6).fill(0)),skills:Array(9).fill(0),gates:[0],start:0,muted:false,sens:1})
 let data=fresh(),volatile=false
 try{let s=localStorage.getItem(saveKey);if(s)data={...data,...JSON.parse(s)}}catch{volatile=true}
 // Upgrade inventories saved before the expanded armory.
@@ -1978,18 +1963,16 @@ function toggleGraphics(){data.low=!data.low;setGraphics(data.low);save();openPa
 function graphicsButton(){return button(data.low?"Graphics · Fast":"Graphics · High","toggleGraphics()")}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{volatile=true}}
 function compact(n){if(n<1e4)return round(n).toLocaleString('en-US');let k=min(10,floor(Math.log10(n)/3));return n>=1e33?n.toExponential(2):+(n/pow(1000,k)).toFixed(2)+['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'][k]}
-const cash=n=>`<span class="coin">${compact(n)}</span>`,crys=n=>`<span class="crys">${n}</span>`,owns=id=>data.unlocked.includes(id),perk=i=>data.perks.includes(i),sk=i=>data.skills[i],evo=i=>[10,25,50].filter(x=>data.levels[i][0]>=x).length
+const cash=n=>`<span class="coin">${compact(n)}</span>`,owns=id=>data.unlocked.includes(id),sk=i=>data.skills[i],evo=i=>[10,25,50].filter(x=>data.levels[i][0]>=x).length
 const statNames=['Damage','Fire rate','Magazine','Reload speed','Critical damage','Overcharge'],skills=[
 ['Vitality',450,'+15 max health'],['Power',1200,'+12% base damage',Infinity],['Agility',800,'+3% move speed',12],['Quick hands',1000,'+5% reload speed'],['Frenzy',1300,'+3% fire rate'],['Deadeye',1400,'+1% critical chance',35],['Recovery',1700,'+0.5 HP/s after 4s safe'],['Fortune',2100,'+6% wave earnings'],['Armor',1800,'+3% damage resistance',20]]
-const perks=[['Double jump',1,'Jump a second time in midair.'],['Seed money',1,'Receive 2,500 coins now and each rebirth.'],['Phase dash',2,'Dash twice as often with Q.'],['Reserve slot',3,'Carry an extra item on key 6.'],['Life steal',5,'Heal 2 HP with every kill.'],['Second wind',8,'Revive once per run.'],['Gate anchor',10,'Start every new life from checkpoint 20.'],['Seraph',20,'Keep a celestial shotgun forever.']]
-// Seraph has no coin price, so upgrades are priced at its damage tier (between Sun Eater and Supernova).
-const worth=id=>guns[id][2]<0?175e6:guns[id][2]
+const worth=id=>guns[id][2]
 const levelCost=(id,i)=>round(max(250,worth(id)*.2)*[1,.91,.65,.72,.85,1.5][i]*pow(1.35,data.levels[id][i]))
 const skillCost=i=>round(skills[i][1]*pow(1.54,sk(i)))
 const gatePrice=w=>w===10?6500:round(30000*pow(5,min(8,w/10-2))*pow(4,max(0,w/10-10)))
 function stats(id){
  let l=data.levels[id],g=guns[id]
- return {dmg:g[3]*pow(1.119,l[0])*(1+min(50,sk(1))*.12)*pow(1.254,max(0,sk(1)-50))*(1+data.reb*.5),time:g[4]/(1+l[1]*.032+sk(4)*.03),mag:Math.ceil(g[5]*(1+l[2]*.07)),reload:g[6]/(1+l[3]*.047+sk(3)*.05),crit:(1.85+l[4]*.12)*(data.seals.includes('solmora')?1.25:1),boost:l[5]}
+ return {dmg:g[3]*pow(1.119,l[0])*(1+min(50,sk(1))*.12)*pow(1.254,max(0,sk(1)-50)),time:g[4]/(1+l[1]*.032+sk(4)*.03),mag:Math.ceil(g[5]*(1+l[2]*.07)),reload:g[6]/(1+l[3]*.047+sk(3)*.05),crit:(1.85+l[4]*.12)*(data.seals.includes('solmora')?1.25:1),boost:l[5]}
 }
 let screen='home',selected=0,preview=null,spin=0,drag=null,noticeId,clock=0
 function tell(msg){$('notice').textContent=msg;clearTimeout(noticeId);noticeId=setTimeout(()=>$('notice').textContent='',2150)}
@@ -2005,15 +1988,15 @@ function homeView(t){
  cam.position.set(1.7+sin(t*.31)*.29,2.36,11.82);cam.fov=38;cam.updateProjectionMatrix();cam.lookAt(.12,2.66,.2)
  cast.forEach((a,i)=>pose(a,t+i,0,.05));animateMap(t);renderWorld()
 }
-function wallet(){return `<div class="cash">${cash(data.money)}${crys(data.crystals)}</div>`}
+function wallet(){return `<div class="cash">${cash(data.money)}</div>`}
 function button(text,task,cl='',disabled=false){return `<button class="${cl}" ${disabled?'disabled':''} onclick="${task}">${text}</button>`}
 function link(k,t,c){return button(icon(k,c)+t,"openPage('"+t+"')")}
 function frame(s,dim=true){ui.innerHTML=`<div class="${dim?'backdrop':'veil'}"></div><div class="frame">${s}</div>`}
 function home(){
- frame(`<div class="top" style="left:62px"><div class="row">${icon('star','var(--gold)')} <span class="cap">Best wave</span><h3>${data.best}</h3><span style="margin-left:14px">${icon('reb','#db9aff')}</span><span class="cap">Rebirth</span><h3>${data.reb}</h3></div>${wallet()}</div>
+ frame(`<div class="top" style="left:62px"><div class="row">${icon('star','var(--gold)')} <span class="cap">Best wave</span><h3>${data.best}</h3></div>${wallet()}</div>
  <div class="lobby"><div class="title">BLOCKFALL</div><div class="subtitle">ENDLESS SIEGE</div>
  ${button('ENTER ARENA <span>WAVE '+(data.start+1)+' &nbsp; '+icon('play')+'</span>','startRun()','primary start')}
- <div class="tile">${link('arm','Armory','#73fbe4')}${link('up','Upgrades','#93c5ff')}${link('flag','Checkpoints','#ffcf49')}${link('reb','Rebirth','#df99ff')}</div>
+ <div class="tile">${link('arm','Armory','#73fbe4')}${link('up','Upgrades','#93c5ff')}${link('flag','Checkpoints','#ffcf49')}</div>
  ${button(icon('skull','#ff8683')+' &nbsp; Monster gallery &nbsp; / &nbsp; '+names.length,"openPage('Gallery',22)",'gallery')}
  ${button('<span class="vital">Drowned Court &nbsp; / &nbsp; 61–100</span><span>Boss practice &nbsp; ›</span>',"openPage('Gallery',24)",'practiceLink')}
  ${button('<span>◆ &nbsp; DEITIES</span><small>VEYR + SOLMORA &nbsp; / &nbsp; '+data.seals.length+' OF 5 SEALS &nbsp; ›</small>',"openPage('Deities')",'deities')}
@@ -2070,46 +2053,19 @@ function openPage(k,id=0,keep=false){
  if(k==='Upgrades')nav('Player upgrades',`<div class="grid" style="width:100%">${skills.map(([n,p,desc,limit=50],i)=>`<div class="box card"><div class="row"><h3>${n}</h3><small class="push vital">LV ${sk(i)} / ${limit===Infinity?'∞':limit}</small></div><p>${i===1&&sk(i)>=50?'+25.4% total damage':desc} per level</p>${button(sk(i)>=limit?'MAX':cash(skillCost(i)),'upgrade('+i+')','',sk(i)>=limit)}</div>`).join('')}</div>`)
  if(k==='Checkpoints'){
  let last=max(100,floor(data.cleared/10)*10+20,...data.gates)
- nav('Checkpoints',`<div style="width:100%" class="stack"><p>Defeat a major boss to unlock that checkpoint for purchase. You keep purchased starts until rebirth. Your current start is wave ${data.start+1}.</p><div class="grid list" id="list">${Array.from({length:last/10+1},(_,i)=>{
+ nav('Checkpoints',`<div style="width:100%" class="stack"><p>Defeat a major boss to unlock that checkpoint for purchase. Your current start is wave ${data.start+1}.</p><div class="grid list" id="list">${Array.from({length:last/10+1},(_,i)=>{
  let w=i*10,own=data.gates.includes(w),locked=!own&&data.cleared<w
  return `<div class="box card"><small>${w?'Checkpoint '+w:'From the beginning'}</small><h3>Start wave ${w+1}</h3>${button(own?(w===data.start?'Selected':'Select'):cash(gatePrice(w))+(locked?' &nbsp; '+icon('lock'):' &nbsp; Buy'),'chooseGate('+w+')',w===data.start?'active':'',locked)}</div>`}).join('')}</div></div>`)
  }
- if(k==='Rebirth'){
- nav('Rebirth',`${rebirthPanel()}<div class="grid" style="flex:1;grid-template-columns:1fr 1fr;gap:10px">${perks.map(([n,c,d],i)=>`<div class="box card" style="gap:5px;padding:13px"><div class="row"><h3>${n}</h3>${button(perk(i)?'Owned':crys(c),'getPerk('+i+')','push',perk(i))}</div><p style="font-size:17px">${d}</p></div>`).join('')}</div>`)
- }
  if(keep&&$('list'))$('list').scrollTop=scroll
 }
-function equip(id){if(!owns(id))return;let i=guns[id][1];if(id===data.extra)data.extra=data.load[i];data.load[i]=id;save();openPage('Armory',id,true)}
-function reserve(id){if(perk(3)&&owns(id)){data.extra=id;save();openPage('Armory',id,true)}}
+function equip(id){if(!owns(id))return;let i=guns[id][1];data.load[i]=id;save();openPage('Armory',id,true)}
 function buy(id){if(!owns(id)&&guns[id][2]>0)pay(guns[id][2],()=>{data.unlocked.push(id);data.load[guns[id][1]]=id})}
 function level(id,i){if(owns(id)&&data.levels[id][i]<50)pay(levelCost(id,i),()=>data.levels[id][i]++)}
 function upgrade(i){if(sk(i)<(skills[i][3]||50))pay(skillCost(i),()=>data.skills[i]++)}
 function chooseGate(w){if(data.gates.includes(w)){data.start=w;save();openPage(screen,0,true)}else if(data.cleared>=w)pay(gatePrice(w),()=>{data.gates.push(w);data.start=w})}
-function getPerk(i){
- if(perk(i))return
- if(data.crystals<perks[i][1])return tell('More rebirth crystals needed')
- data.crystals-=perks[i][1];data.perks.push(i);if(i===1)data.money+=2500;if(i===7){data.unlocked.push(13);data.load[2]=13}
- save();openPage('Rebirth')
-}
-function confirmRebirth(){
- let gain=rebirthGain()
- if(!gain)return
- frame(`<div class="box stack mid"><h2>Begin another life?</h2><h3 class="amber">+${gain} rebirth${gain===1?'':'s'} &nbsp; · &nbsp; +${gain} crystal${gain===1?'':'s'}</h3><p>Total rebirths &nbsp; ${data.reb} → ${data.reb+gain}</p>
- <p><b class="vital">You keep all Player Upgrades</b> along with your perks, divine seals, crystals and records.</p>
- <p>Wave progress, coins, weapons, weapon upgrades and checkpoints reset. Your permanent perks apply to the new life. This cannot be undone.</p>
- ${button('Confirm rebirth','rebirth()','primary')}${button('Cancel',"openPage('Rebirth')")}</div>`)}
-function rebirth(){
- let gain=rebirthGain()
- if(!gain)return
- let {muted,sens,pad,best,kills,reb,perks,crystals,low}=data
- data={...fresh(),skills:data.skills.slice(),seals:data.seals,instantWaves:data.instantWaves,muted,low,sens,pad,best,kills,reb:reb+gain,perks,crystals:crystals+gain}
- if(perk(1))data.money=2500
- if(perk(6)){data.gates.push(20);data.start=20}
- if(perk(7)){data.load[2]=13;data.unlocked.push(13)}
- save();openPage('home')
-}
 function controls(){
- frame(`<div class="box stack mid controlsMenu"><h2>Controls</h2>${[['Move · Sprint','W A S D + Shift'],['Jump · Slide · Dash','Space · C · Q'],['Aim · Fire','Mouse · Left click'],['Focus · Reload','Right click · R'],['Switch weapons','1 – 5 · Wheel'],['Pause','Esc · P'],['Skip to boss · After rebirth','B']].map(([a,b])=>`<div class="row">${a}<kbd class="push">${b}</kbd></div>`).join('')}<p>Hold fire for repeated attacks. Walk through hearts to heal. Defeat the whole wave to bank its reward.</p> <div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>${cooldownButton()}${button('Back to lobby',"openPage('home')")}</div>`)
+ frame(`<div class="box stack mid controlsMenu"><h2>Controls</h2>${[['Move · Sprint','W A S D + Shift'],['Jump · Slide · Dash','Space · C · Q'],['Aim · Fire','Mouse · Left click'],['Focus · Reload','Right click · R'],['Switch weapons','1 – 5 · Wheel'],['Pause','Esc · P']].map(([a,b])=>`<div class="row">${a}<kbd class="push">${b}</kbd></div>`).join('')}<p>Hold fire for repeated attacks. Walk through hearts to heal. Defeat the whole wave to bank its reward.</p> <div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>${cooldownButton()}${button('Back to lobby',"openPage('home')")}</div>`)
 }
 const lore=['Small and quick. Runs straight at you.','Flies above the crowd and spits violet bolts.','A slow, resilient front-line guard.','Sprints past its pack to close the distance.','Lobs scarlet spores from a distance.','A swift flying hunter.','Heavy fists and thick armor.','A hovering caster with long reach.','A heavily armored pursuer.','A leaping mimic with a vicious bite.','Watch the antlers. When they dip, the stag charges.','Raises both fists to erupt three pools of fire. Keep moving.','Flings a pair of eggs that burst open and release scarabs.','Its jaws open wide before three trails of ice split the floor.','Reappears on your flank. Jump the expanding ring when she screams.','Each head howls at a different mark. Get clear before the first one lands.','Six arms raise burial seals around you. Two seals summon Bone Crawlers.','The palm spits two offset rings of embers.','Two crows dive from its shoulders and call Nightwings where they land.','The pupil narrows before a spiral of bolts.','Reaches forward with both arms.','A long-limbed undead hunter.','Back away when it crouches. Leave the impact circle, then jump the shockwave.','A slam sends bones tearing through the ground. Step aside and watch for rising walkers.','Three depth charges track you until each circle locks. Keep moving.','Two claws crush both sides. Hold the narrow gap between them.','The bell tolls twice. Jump the two rings separately.','Acid winds across the floor in two trails. Cross through the gaps.','Dives under the floor to breach at your last position. Leave the circle.','The ground splits into a cross of teeth. Move diagonally.','Her song pulls you toward the marked pool. Sprint or dash outward.','Escape the tentacles, then jump the tide. Below half health, a second tide follows.','A floating lamp that fires from a distance. First appears on wave 63.','Skitters in sudden bursts. First appears on wave 62.','A waterlogged sailor with a heavy swing. First appears on wave 61.','Banks from side to side to close the distance. First appears on wave 66.']
 
@@ -2149,10 +2105,10 @@ function armory(id){
  return button(text,"openPage('Armory',"+(active?id:data.load[k]>=0?data.load[k]:ids[0])+",true)",active?'active':'')
  }).join('')
  let rows=armStock[slot].map(i=>{
- let tag=data.load[slot]===i?'<small class="vital">Equipped</small>':data.extra===i?'<small class="vital">Reserve · 6</small>':owns(i)?'<small>Owned</small>':guns[i][2]<0?crys(perks[7][1]):cash(guns[i][2])
+ let tag=data.load[slot]===i?'<small class="vital">Equipped</small>':owns(i)?'<small>Owned</small>':cash(guns[i][2])
  return button(`<img src="${pics[i]}" alt=""><div>${guns[i][0]}<br>${tag}</div>${owns(i)?'<span class="push vital">✓</span>':icon('lock')}`,"openPage('Armory',"+i+",true)",i===id?'active':'')
  }).join('')
- let action=own?button(equipped?'Equipped · '+(slot+1):'Equip · '+(slot+1),'equip('+id+')',equipped?'active':'primary',equipped):g[2]<0?button('Rebirth shop &nbsp; '+crys(perks[7][1]),"openPage('Rebirth')",'active'):button('Buy & equip &nbsp; '+cash(g[2]),'buy('+id+')','primary')
+ let action=own?button(equipped?'Equipped · '+(slot+1):'Equip · '+(slot+1),'equip('+id+')',equipped?'active':'primary',equipped):button('Buy & equip &nbsp; '+cash(g[2]),'buy('+id+')','primary')
  let trait=traits[id],base=['Accurate single shots.','Rapid automatic fire.','Eight pellets per shot.','Area damage on impact.','Close-range sweeping strikes.'][slot]
  let statsRow=[['Damage',compact(s.dmg)+(slot===2?' × '+pellets(id):'')],['Per sec',(1/s.time).toFixed(1)],[knife?'Reach':'Magazine',knife?reachOf(id)+' m':s.mag],knife?['Critical',s.crit.toFixed(2)+'×']:['Reload',s.reload.toFixed(2)+' s']].map(([key,v])=>`<div><small>${key}</small><h3>${v}</h3></div>`).join('')
  let upgrades=statNames.map((n,i)=>{
@@ -2168,7 +2124,7 @@ function armory(id){
  <div class="turntable"><canvas class="preview" width="960" height="466" id="model"></canvas><small>↔ &nbsp; Drag to rotate</small></div>
  <div class="row metrics">${statsRow}</div>
  <p>${trait?trait[1]:base+' Damage levels 10, 25 and 50 evolve the model.'}</p>
- <div class="row order">${action}${perk(3)&&own&&!equipped?button(data.extra===id?'On 6':'Bind 6','reserve('+id+')','',data.extra===id):''}</div></div>
+ <div class="row order">${action}</div></div>
  <div class="box stack mods"><h3>Weapon upgrades</h3><p>${own?'Each level costs 35% more.':'Unlock this weapon to upgrade it.'}</p>
  ${upgrades}
  <p class="modNote">Critical hits deal ${s.crit.toFixed(2)}× damage. Overcharge adds 4% damage per level to every fifth attack.${knife?'<br><br>Damage levels 10, 25 and 50 evolve the model.':''}</p></div></section>`)
@@ -2227,11 +2183,11 @@ function clean(){
 }
 function startRun(practice=0,deity=false){
  clean()
- let hp=round((100+15*sk(0))*(1+data.reb*.25))
+ let hp=round((100+15*sk(0)))
  let start=practice?(bosses.indexOf(practice)+1)*5-1:data.start
  if(practice)hp=135+start*2
- player={p:V(0,0,7),vel:V(),yaw:0,pitch:-.035,vy:0,hp,max:hp,jumps:0,sliding:0,slideCD:0,dashing:0,dashCD:0,inv:0,rest:0,revive:!practice&&perk(5),sel:0,cd:0,reload:0,sway:0,dist:0,ads:0,recoil:0,zoom:0}
- for(let id of (practice?[0,1,2,3,4]:data.load.concat(perk(3)?[data.extra]:[]))){
+ player={p:V(0,0,7),vel:V(),yaw:0,pitch:-.035,vy:0,hp,max:hp,jumps:0,sliding:0,slideCD:0,dashing:0,dashCD:0,inv:0,rest:0,sel:0,cd:0,reload:0,sway:0,dist:0,ads:0,recoil:0,zoom:0}
+ for(let id of (practice?[0,1,2,3,4]:data.load)){
  let s=id>=0?stats(id):null
  if(practice){let g=guns[id];s={dmg:g[3]*difficulty(start+1)*.19,mag:g[5],time:g[4],reload:g[6],crit:1.85,boost:0}}
  held.push(id<0?null:{...s,id,count:s.mag,shots:0,type:guns[id][1]})
@@ -2241,7 +2197,7 @@ function startRun(practice=0,deity=false){
  openPage('play');setupHUD();select(0);sound('start');if(run.solar)beginSun();else if(deity)beginMirror();else wave();lock();cameraStep(0);drawPlay()
 }
 function pausePage(){
- frame(`<div class="box stack mid pauseMenu"><small>${run.solar?'Deity II · Temple of Noon':run.deity?'Deity I · The Black Mirror':(run.practice?'Practice · ':'')+arenaName()+' / Wave '+run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${skipPause()}${run.deity||run.practice?'':cooldownButton()}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
+ frame(`<div class="box stack mid pauseMenu"><small>${run.solar?'Deity II · Temple of Noon':run.deity?'Deity I · The Black Mirror':(run.practice?'Practice · ':'')+arenaName()+' / Wave '+run.w}</small><h1>Paused</h1>${tablet?button('Touch settings','touchSettings(true)','active'):`<p>WASD move · Shift sprint · Space jump · C slide · Q dash<br>Left click fire · Right click focus · R reload · 1–5 switch</p><div class="row">Sensitivity<input class="push" type="range" min=".2" max="2.5" step=".1" value="${data.sens}" oninput="data.sens=+this.value;save()"></div>`}${button('Resume','resume()','primary')}${run.deity||run.practice?'':cooldownButton()}${button(data.muted?'Sound off':'Sound on','mute()')}${graphicsButton()}${button('Return to lobby','leave()')}${run.practice?button('Back to gallery',`clean();openPage('Gallery',${run.practice})`):'<small>Completed waves are saved</small>'}</div>`)
 }
 function overPage(){
  if(run.solar)return solResult()
@@ -2274,12 +2230,11 @@ window.addEventListener('keydown',e=>{
  inputAction(k)
 })
 function inputAction(k){
- if(k==='KeyB')skipBoss()
- if(k==='Space'){if(player.jumps<(perk(0)?2:1)){player.jumps++;player.vy=9.4;player.sliding=0}}
- if(k==='KeyQ'&&player.dashCD<=0){player.dashing=.16;player.dashCD=(perk(2)?1.05:2.1)*(data.seals.includes("veyr")?.9:1);player.inv=.19;sound('dash')}
+ if(k==='Space'){if(player.jumps<1){player.jumps++;player.vy=9.4;player.sliding=0}}
+ if(k==='KeyQ'&&player.dashCD<=0){player.dashing=.16;player.dashCD=2.1*(data.seals.includes("veyr")?.9:1);player.inv=.19;sound('dash')}
  if((k==='KeyC'||k==='ControlLeft')&&!player.jumps&&player.slideCD<=0){player.sliding=.51;player.slideCD=1.16}
  if(k==='KeyR')reload()
- if(/^Digit[1-6]$/.test(k))select(+k.slice(-1)-1)
+ if(/^Digit[1-5]$/.test(k))select(+k.slice(-1)-1)
 }
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('mousemove',e=>{
@@ -2293,7 +2248,6 @@ window.addEventListener('contextmenu',e=>e.preventDefault())
 window.addEventListener('wheel',e=>{if(screen==='play')for(let k=1;k<held.length;k++){let i=(player.sel+Math.sign(e.deltaY)*k+held.length)%held.length;if(held[i]){select(i);break}}})
 function setupHUD(){
  hud.innerHTML=`<div class="frame"><div class="hp badge"><div class="row">${icon('heart','#ff5969')}<h3 id="health"></h3><small class="push" id="dash"></small></div><div class="bar"><i id="healthbar"></i></div></div>
- ${data.reb>0&&!run.practice&&!run.deity?'<button data-act="skip" id="skipBoss" hidden onclick="if(!tablet)skipBoss()"></button><div id="skipStats" hidden>Boss skip · ⅛ HP &amp; damage</div>':''}
  <div id="wavebox" class="badge"><h2 id="wave"></h2><small id="remaining"></small></div>
  <div style="position:absolute;top:30px;right:34px" class="badge row"><span id="purse"></span>${tablet?'':'<kbd>P &nbsp; II</kbd>'}</div>
  <canvas id="threat" width=1240 height=80></canvas><canvas id="radar" width=140 height=140></canvas><div id="boss" hidden></div><div id="announce"></div><div id="hint" class="vital"></div>
@@ -2307,7 +2261,6 @@ function setupHUD(){
 function html(id,s){let e=$(id);if(e.last!==s){e.innerHTML=s;e.last=s}}
 function hudStep(){
  let p=player,h=held[p.sel],left=run.queue.length+enemies.length
- skipHUD()
  html('health',Math.ceil(p.hp)+' / '+Math.ceil(p.max));$('healthbar').style.width=100*p.hp/p.max+'%'
  if(tablet)updatePad()
  else html('dash',p.dashCD>0?'Q '+p.dashCD.toFixed(1):'<span class="vital">Q Dash</span>')
@@ -2442,38 +2395,30 @@ function trialMenu(){
 }
 function difficulty(w){return pow(1.074,min(w-1,300))*pow(1.02,max(0,w-301))}
 function arenaName(){return inDeep(run.w)?'Drowned Court':'Ember Court'}
-function hordeSize(w,skip=false){
+function hordeSize(w){
  let full=min(98,5+floor(w*.68)+(w>50?floor((w-50)*.21):0))
- return skip?Math.ceil(full*1.25):w%5===0?round(full*.54):full
+ return w%5===0?round(full*.54):full
 }
 function wave(){
  let w=++run.w,boss=w%5===0,major=w%10===0,pool=plans[w-1]||[...plans[50+(w*17+floor(w/100)*7)%50],...plans[60+(w*23)%40]]
  run.queue=[];run.since=0;run.spawn=.23;run.delay=0
- let n=run.practice?0:hordeSize(w,run.skip)
+ let n=run.practice?0:hordeSize(w)
  for(let i=0;i<n;i++)run.queue.push(pool[i<pool.length?i:floor(rand()*pool.length)])
  mixHorde(w,run.queue)
  run.splitAt=w>=8&&!run.practice?2.3+rand()*1.8:Infinity
  let debut=lateHorde.find(v=>v[1]===w)
- if(debut&&!run.practice&&!run.skip)hint(debut[0].toUpperCase()+' · '+debut[8],4.2)
- run.reward=round(min(1e290,100*pow(2,(w-1)/5)*(major?3:boss?2:1)*(1+.06*sk(7))*(1+data.reb*.5)));run.base=run.reward
+ if(debut&&!run.practice)hint(debut[0].toUpperCase()+' · '+debut[8],4.2)
+ run.reward=round(min(1e290,100*pow(2,(w-1)/5)*(major?3:boss?2:1)*(1+.06*sk(7))));run.base=run.reward
  mood(.09+.81*(.5-.5*cos((w-1)*PI/10)))
  if(boss){
  let id=bosses[(w/5-1)%bosses.length];spawn(id,true);alertWave((major?'BOSS  /  ':'MINI-BOSS  /  ')+names[id].toUpperCase(),1.65);sound('boss')
  if(horrors[id])haunt(id)
- if(run.skip){
- // Send the first group with the boss. Stream the rest under the usual live enemy limit.
- let opening=min(8,4+floor(w/20),run.queue.length)
- for(let i=0;i<opening;i++)spawn(run.queue.shift())
- }
  }else alertWave((w===61?'DROWNED COURT  /  ':'')+'WAVE '+w,1.27)
  setCourt(w)
 }
 function clearWave(){
- finishSkip()
- let bonus=run.w>data.cleared&&run.w>=70&&run.w<=100&&run.w%10===0?(run.w===100?2:1):0
- data.crystals+=bonus
  data.money+=run.reward;run.earn+=run.reward;run.cleared=run.w;data.best=max(data.best,run.w);data.cleared=max(data.cleared,run.w)
- run.delay=data.instantWaves?0:3;run.hazards=[];save();sound('clear');if(run.w%10===0)hint('Checkpoint '+run.w+' available'+(bonus?' · +'+bonus+' rebirth crystal'+(bonus>1?'s':''):' in the lobby'),3)
+ run.delay=data.instantWaves?0:3;run.hazards=[];save();sound('clear');if(run.w%10===0)hint('Checkpoint '+run.w+' available in the lobby',3)
  if(data.instantWaves)wave()
 }
 const spawnSpots=[[0,-19],[19,0],[-19,0],[0,19]]
@@ -3331,7 +3276,6 @@ function padDown(e){
  const {x,y}=padPoint(e)
  let key=e.target.closest('[data-act]'),act=key?.dataset.act||(x<width*.44?'move':'look')
  if(act==='pause'){pause();return}
- if(act==='skip'){skipBoss();return}
  if([...contacts.values()].some(a=>a.act===act))return
  contacts.set(e.pointerId,{act,x,y,key})
  hud.setPointerCapture(e.pointerId)
@@ -3639,7 +3583,7 @@ function deityPage(sun=false){
  if(sun)solOpen(true);else enterMirror()
  let sealed=data.seals.includes(sun?'solmora':'veyr')
  frame(`<div class="deityShade"></div>
- <div class="top"><div class="row">${button('‹ &nbsp; Lobby',"openPage('home')")}${button('I &nbsp; Veyr',"openPage('Deities')",sun?'':'active')}${button('II &nbsp; Solmora',"openPage('Deities',1)",sun?'active':'')}</div><div class="cash">PRESTIGE I &nbsp; <span class="amber">${min(5,data.reb)} / 5 REBIRTHS</span><span style="color:#e6adff">${data.seals.length} / 5 SEALS</span></div></div>
+ <div class="top"><div class="row">${button('‹ &nbsp; Lobby',"openPage('home')")}${button('I &nbsp; Veyr',"openPage('Deities')",sun?'':'active')}${button('II &nbsp; Solmora',"openPage('Deities',1)",sun?'active':'')}</div></div>
  ${sun?solPanel(sealed):`<div class="deityText">
  <small>◆ &nbsp; DEITY &nbsp; I &nbsp; / &nbsp; THE BLACK MIRROR</small>
  <h1>VEYR</h1><h2>God of Regret</h2>
@@ -4652,22 +4596,6 @@ function solEffects(){
  }
 }
 
-// Progress in the current life determines the entire payout, independent of past rebirths.
-function rebirthGain(w=data.cleared){return max(0,floor(w/10)-4)}
-function rebirthPanel(){
- let gain=rebirthGain(),next=50+gain*10,cleared=data.cleared
- return `<div class="box stack rebPanel">
- <div class="row"><small class="vital">This life</small><h3 class="push">Wave ${cleared} cleared</h3></div>
- <h2>${gain?'+'+gain+' rebirth'+(gain===1?'':'s'):'Clear wave 50'}</h2>
- <div class="row"><span>Total &nbsp; ${data.reb} → ${data.reb+gain}</span><span class="push">${crys(gain)} &nbsp; crystal${gain===1?'':'s'}</span></div>
- <div><div class="bar"><i style="background:#b06bff;width:${100*unit(gain?(cleared-next+10)/10:cleared/50)}%"></i></div>
- <p>Clear wave ${next} for ${gain+1} rebirth${gain?'s':''}.</p></div>
- <div class="rebSteps">${[50,60,70,80,90,100].map((w,i)=>`<div class="${w<=cleared?'earned':''}"><small>${w}</small><h3>+${i+1}</h3></div>`).join('')}</div>
- <p><b class="vital">Player Upgrades carry over.</b> Weapon upgrades reset. Each rebirth grants 1 crystal, +50% base damage and earnings, and +25% base health.</p>
- <p>First clears each life also give 1 crystal at 70, 80 and 90, and 2 at 100.</p>
- <p>After rebirth, Skip to Boss pits you against the boss and a larger horde with ⅛ health and damage.</p>
- ${button(gain?'Rebirth × '+gain:'Rebirth','confirmRebirth()',gain?'primary':'',!gain)}</div>`
-}
 function cooldownButton(){
  return button('Wave cooldown &nbsp; · &nbsp; '+(data.instantWaves?'Off':'3 seconds'),'toggleWaves(this)',data.instantWaves?'active':'')
 }
@@ -4675,45 +4603,6 @@ function toggleWaves(el){
  data.instantWaves=!data.instantWaves
  save()
  el.outerHTML=cooldownButton()
-}
-function nextBossWave(){
- if(!run||run.deity||run.practice||data.reb<1||run.skip||player.hp<=0)return 0
- let current=run.w+(run.delay>0?1:0)
- return current%5?current+5-current%5:0
-}
-function skipBoss(){
- if(screen!=='play'&&screen!=='pause')return
- let target=nextBossWave()
- if(!target)return
- // Leave banked rewards and the player's equipment, ammunition and health ratio intact.
- field.clear();vfx.clear()
- enemies=[];bullets=[];loot=[];bits=[]
- run.queue=[];run.hazards=[];run.pulses=[]
- tipFor=waveFor=flash=marker=shake=0
- player.hp/=8;player.max/=8
- for(let h of held)if(h)h.dmg/=8
- run.skip=target;run.w=target-1
- wave()
- if(screen==='pause')resume()
- hudStep()
-}
-function finishSkip(){
- if(!run.skip)return
- player.hp*=8;player.max*=8
- for(let h of held)if(h)h.dmg*=8
- run.skip=0
-}
-function skipHUD(){
- let btn=$('skipBoss'),note=$('skipStats')
- if(!btn)return
- let target=nextBossWave()
- btn.hidden=!target;note.hidden=!run.skip
- if(target)html('skipBoss',`<span>${tablet?'':'<kbd>B</kbd> '}Skip to boss &nbsp; › &nbsp; ${target}</span><small>+${hordeSize(target,true)} foes · ⅛ HP &amp; damage</small>`)
-}
-function skipPause(){
- let target=nextBossWave()
- if(run.skip)return '<small class="amber">Clear the boss and horde to restore HP and damage</small>'
- return target?button('Skip to boss '+target+' · +'+hordeSize(target,true)+' foes · ⅛ HP &amp; damage','skipBoss()','skipPause'):''
 }
 
 // Hordes introduced beyond the first two major bosses.
@@ -5293,7 +5182,6 @@ function injure(e,amount,point,crit){
  if(run.deity){defeatVeyr(e);return}
  $('marker').style.color='#ff504e';if(!run.practice)data.kills++;run.kills++
  if(e.elite)eliteDeath(e)
- if(perk(4))player.hp=min(player.max,player.hp+2)
  burst(point,e.boss?gold:0x9746b3,e.boss?52:14,e.boss?9:5)
  if(e.boss||rand()<.115)drop(e.p)
  for(let l of [e.a.head,...e.a.limbs,...(e.a.joints||[])].slice(0,e.boss?14:5)){
@@ -5396,7 +5284,6 @@ function hurt(amount){
  if(run.deity&&(run.solar?run.sun:run.ve).dying||p.inv>0||screen!=='play'||run.delay>0)return
  p.hp-=round(amount*(1-sk(8)*.03));p.rest=4;flash=.86;p.inv=.51;shake=.043;sound('hurt')
  if(p.hp<=0){
- if(p.revive){p.hp=p.max;p.revive=false;p.inv=3;hint('SECOND WIND · Revived');return}
  p.hp=0;fire=focus=false;if(run.practice){endTrial(false);return}save();sound('dead');openPage('over');if(document.pointerLockElement)document.exitPointerLock()
  }
 }
@@ -5620,7 +5507,7 @@ function simulate(dt){
  run.delay-=dt;if(data.instantWaves||run.delay<=0)wave()
  }else{
  if(run.queue.length&&enemies.length<26&&(run.spawn-=dt)<=0){
- spawn(run.queue.shift());run.spawn=run.skip?(enemies.length<8?.1:.18):max(.24,.84-run.w*.012)
+ spawn(run.queue.shift());run.spawn=max(.24,.84-run.w*.012)
  }
  if(!run.queue.length&&(!enemies.length||run.practice&&!enemies.some(e=>e.boss))){
  if(run.practice){endTrial(true);return}

@@ -27,25 +27,19 @@ Eight new horde monsters join the rotation and keep appearing beyond wave 100. T
 | 84 | Storm Idol | Move diagonally, then dodge the rotated lightning strike. |
 | 94 | Blood Choir | Interrupt its chant by killing it or dodge the two volleys. |
 
-## Rebirths and faster runs
+## Faster runs
 
 In Settings on iPad, Controls on desktop, or the pause menu, set **Wave cooldown** to **Off** to start the next wave immediately. The default is three seconds.
 
-Clear wave 50 in your current life to claim one rebirth. Every ten additional waves adds another, so wave 100 awards six in a single reset and wave 110 awards seven. Each rebirth gives one crystal in addition to the existing first-clear crystal rewards.
-
-All nine **Player Upgrades** keep their levels across rebirths. Wave progress, coins, weapons, weapon upgrades and purchased checkpoints reset. Your rebirth count, perks, divine seals, crystals, records and settings carry over. Seed Money, Gate Anchor and Seraph still grant their starting bonuses if you own them.
-
-After your first rebirth, tap **Skip to boss** or press **B** in a normal run. The next mini-boss or major boss brings 25% more enemies than a full regular wave at that level, rounded up. The button shows how many foes join the boss. Current health, maximum health and weapon damage drop to one eighth until you defeat the boss and clear the horde. Victory restores your normal stats at your remaining health percentage. You earn the boss wave reward and progress, with no rewards for the skipped waves.
-
 ## Deity I • Veyr, God of Regret
 
-Choose **Deities → Challenge Veyr** in the lobby. The Black Mirror is a standalone fight with your own loadout and free retries. Move off your recorded path, jump the gold ring and slide under the violet one. The first victory grants the Seal of Regret, which permanently reduces dash cooldown by 10% across rebirths.
+Choose **Deities → Challenge Veyr** in the lobby. The Black Mirror is a standalone fight with your own loadout and free retries. Move off your recorded path, jump the gold ring and slide under the violet one. The first victory grants the Seal of Regret, which permanently reduces dash cooldown by 10%.
 
 ## Deity II • Solmora, Goddess of Blinding Light
 
 Choose **Deities → II Solmora → Challenge Solmora**. Every 25 seconds, Divine Exposure scorches the Temple of Noon. Follow the turquoise markings and wait for **Sheltered**. Red shadows are traps. At 30% health her fallen wings become your cover and the sun in her abdomen becomes a weak point. The Seal of Light permanently increases critical damage by 25%.
 
-Both deities can be challenged in any order. Prestige I will require five rebirths and all five seals.
+Both deities can be challenged in any order.
 
 ## Install on iPad
 
